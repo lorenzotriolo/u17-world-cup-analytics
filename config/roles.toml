@@ -1,0 +1,57 @@
+# Metrics per role, as `metric = weight`. Names are FotMob player stats (see README "FotMob paths"), plus `xg`:
+# expected goals from our own shot model (u17.models.xg, SofaScore shot maps), modelled per 90 like a count.
+# No xA or progressive actions are available for this tournament, so the closest counts are used.
+# Metrics listed in rate_metrics are modelled as success rates (value / attempts), all others as per-90 counts.
+
+rate_metrics = ["accurate_passes", "dribbles_succeeded", "aerials_won", "ground_duels_won", "save_rate"]
+
+# Defensive volume depends on how much the opponent attacks: these metrics are adjusted for the opponent's
+# attack strength instead of its defensive weakness, and their per-90 counts are scaled by the opponent's
+# possession (a defender of a team that keeps the ball has fewer chances to defend).
+# save_rate = saves / (saves + goals conceded). shot_stopping = goals prevented: 1 - goals conceded / goals expected
+# from the shots on target faced. A keeper is not rewarded for facing many shots, nor punished for facing hard ones.
+defensive_metrics = ["interceptions", "clearances", "tackles", "recoveries", "aerials_won", "keeper_high_claim",
+                     "keeper_sweeper"]
+
+[roles.ST]
+xg = 1.0      # chance quality: steadier over 3-7 matches than goals
+goals = 1.0   # finishing counts as much: a striker who scores above his xG is not discounted
+total_shots = 1.0
+shots_on_target = 1.0
+touches_opp_box = 1.0
+dribbles_succeeded = 0.5
+
+[roles.AM_W]
+chances_created = 1.5
+big_chances_created = 1.0
+assists = 1.0
+dribbles_succeeded = 1.0
+passes_into_final_third = 0.5
+total_shots = 0.5
+xg = 0.75
+
+[roles.CM]
+accurate_passes = 1.0
+passes_into_final_third = 1.0
+recoveries = 1.0
+interceptions = 0.5
+chances_created = 0.5
+
+[roles.FB]
+passes_into_final_third = 1.0
+tackles = 1.0
+accurate_crosses = 0.5
+interceptions = 0.5
+chances_created = 0.5
+
+[roles.CB]
+aerials_won = 1.0
+interceptions = 1.0
+accurate_passes = 1.0
+clearances = 0.5
+long_balls_accurate = 0.5
+
+[roles.GK]
+shot_stopping = 2.0
+keeper_high_claim = 0.5
+keeper_sweeper = 0.5

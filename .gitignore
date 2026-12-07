@@ -1,0 +1,10 @@
+data/
+.venv/
+__pycache__/
+*.duckdb
+.superpowers/
+*.pyc
+.pytest_cache/
+public/
+site/data/
+site/assets/emblem.*

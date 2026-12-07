@@ -1,0 +1,423 @@
+# Site glossary (English): same keys as glossary_it.toml. Plain language: the reader is not a statistician.
+
+# ---------- general concepts ----------
+[concept.per90]
+title = "Per 90 minutes"
+what = "The number of actions scaled to a full match, so someone who played 30 minutes compares fairly with someone who played 300."
+read = "Higher = does it more often while on the pitch."
+example = "2 shots in 45 minutes become 4 shots per 90 minutes."
+limit = "With few minutes the number swings a lot: that is why we use the cautious estimate."
+
+[concept.prudent]
+title = "Cautious estimate"
+what = "The value we give a player after pulling them towards the average of their role, the more so the less they have played."
+read = "Players with many minutes stay close to their real numbers; those with few are pulled towards the average."
+example = "One goal in 10 minutes does not make anyone the best scorer: the estimate stays close to the strikers' average."
+limit = "A real star with few appearances is underrated at first, until they add minutes."
+
+[concept.interval]
+title = "How sure we are"
+what = "The band where the true value lies with good probability (9 times out of 10)."
+read = "Narrow band = we are fairly sure. Wide band = we have seen little, the value could be very different."
+example = "Two players with the same dot but different bands: we are surer about the first."
+limit = "It depends on the data we have: counts of actions and an xG we built ourselves, with no player-position data."
+
+[concept.opponent]
+title = "Adjusting for the opponent"
+what = "Numbers made against weak teams count a little less, those against strong teams a little more."
+read = "The value you see is already adjusted: no need to correct it by hand."
+example = "Three goals against a team that concedes six a game are worth less than three goals against a solid defence."
+limit = "Team strength is estimated on few matches, so the adjustment is approximate too."
+
+[concept.minutes]
+title = "Minimum minutes"
+what = "Below a certain number of minutes a player does not enter rankings and lists."
+read = "90 minutes, that is one full match. The score is already cautious with players who have played little, so a higher cut is not needed."
+example = "Someone who came on three times late in the game is not among the talents, even if they scored."
+limit = "It also leaves out strong substitutes who played little."
+
+[concept.index100]
+title = "Index 100 = average"
+what = "A way to compare different groups: 100 is the average of the whole tournament."
+read = "120 = 20% above average; 80 = 20% below."
+example = "Possession at 110 for the teams still in: they keep the ball more than average."
+limit = "It says whether a group is above or below average, not why."
+
+[concept.map]
+title = "Map of playing styles"
+what = "We summarise seven features of each team's play in a two-dimensional map: teams close together play alike."
+read = "Distances matter, not the exact position. The directions of the map are described in words under the chart."
+example = "Two teams with lots of possession and few long balls end up close, even if one wins and the other loses."
+limit = "Squeezing seven numbers into two loses some detail. (The technical name is principal component analysis, PCA.)"
+
+[concept.family]
+title = "Style family"
+what = "A group of teams that play alike, found automatically from the data."
+read = "The family name says where it differs most from the average (↑ more than usual, ↓ less than usual)."
+example = "\"Possession ↑ · Long balls ↓\": teams that build up on the ground."
+limit = "With 3-7 matches per team the families can change as new matches arrive."
+
+[concept.strength]
+title = "Estimated strength"
+what = "How much a team scores and concedes compared with the others, taking into account who it played. It starts from the FIFA ranking and is updated with the results."
+read = "High attack = scores more than expected; high defence = concedes less than expected."
+example = "A team that beat only weak opponents rises less than one that beat strong teams."
+limit = "Few matches: a thrashing still weighs a lot."
+
+# ---------- player indexes ----------
+
+[index.score]
+title = "Performance score"
+what = "A rating built only from actions on the pitch: for each role we weight the statistics that matter most (goals for strikers, interceptions for defenders…)."
+read = "0 = an average player in their role. Positive = better than average, negative = worse."
+example = "+1 means clearly above the role average."
+limit = "It uses no ratings from other websites and no subjective judgements; it cannot see what the numbers do not count, such as positioning and off-the-ball movement."
+
+[index.p_top20]
+title = "Probability of top 20%"
+what = "How likely it is that the player really is among the best 20% of their role, given how sure we are of the estimate."
+read = "90% = almost certainly among the best; 50% = maybe yes, maybe no."
+example = "Two players with the same score: the one with more minutes has a clearer probability."
+limit = "It holds within this tournament; it is not a career forecast."
+
+[index.obscurity]
+title = "Under-the-radar index"
+what = "How little known a player is: a national team with little history, a small club, little media visibility."
+read = "From 0 (very well known) to 1 (almost unknown)."
+example = "A player from a debutant national team who plays for a local club is well under the radar."
+limit = "Media visibility is based on SofaScore followers, an app far more popular in some countries than in others: players from those countries look less under the radar than they really are."
+
+[index.gem]
+title = "Hidden gem"
+what = "A player who performs like the best but comes from a setting with little visibility."
+read = "All of it at once: at least 90 minutes, probability of top 20% of at least 50% and an Under-the-radar index of at least 0.6."
+example = "The best midfielder of a minor national team who plays in a little-followed league."
+limit = "The thresholds are a choice: players just below can appear or disappear from one update to the next."
+
+[component.nation]
+title = "Little-known national team"
+what = "How far from the spotlight the national team is: FIFA ranking and number of U17 World Cup appearances."
+read = "High = small national team or first time at the tournament."
+example = "A debutant has a value close to 1."
+limit = "The senior team's ranking does not tell everything about the youth sides."
+
+[component.club]
+title = "Little-known club"
+what = "The level of the player's club, from the official FIFA list: big academies by name, other clubs by the football of their country."
+read = "High = small club or minor league; 0 = big European academy."
+example = "Barcelona or Real Madrid give 0."
+limit = "Within one country it cannot tell a top club from a minor one, unless it is one of the big academies we recognise by name."
+
+[component.media]
+title = "Little visibility"
+what = "How much people talk about them: SofaScore followers."
+read = "High = few people follow them."
+example = "One of the least followed players in the tournament has a value close to 1."
+limit = "Followers also depend on how popular the app is in their country."
+
+# ---------- metrics (statistics by role) ----------
+
+[metric.goals]
+title = "Goals"
+what = "Goals scored, per 90 minutes."
+read = "Higher = scores more often."
+example = "0.5 = one goal every two matches."
+limit = "Over a few matches goals swing a lot: that is why they weigh less than expected goals (xG), which look at the quality of the chances."
+
+[metric.xg]
+title = "Expected goals (xG)"
+what = "The expected goals of a player's shots, per 90 minutes: how many chances he gets and how good they are."
+read = "Higher = gets into good shooting positions more often."
+example = "0.5 xG per 90 minutes = a real goal chance about every match."
+limit = "Penalties are included: whoever takes them starts ahead."
+
+[metric.total_shots]
+title = "Shots"
+what = "All shots attempted, per 90 minutes."
+read = "Measures how much a player goes for goal."
+example = "3 shots per 90 minutes is a lot for a 17-year-old."
+limit = "It does not tell a 35-metre shot from one into an empty net."
+
+[metric.shots_on_target]
+title = "Shots on target"
+what = "Shots that force the goalkeeper to save or end up in the net, per 90 minutes."
+read = "Higher = shoots often and accurately."
+example = "1.5 shots on target per 90 minutes."
+limit = "It does not count how hard the shot was."
+
+[metric.touches_opp_box]
+title = "Touches in the opponents' box"
+what = "How many times they touch the ball in the opponents' penalty area, per 90 minutes."
+read = "Says how often a forward gets into the dangerous zone."
+example = "8 touches in the box: often where goals come from."
+limit = "It depends a lot on how much the team attacks."
+
+[metric.dribbles_succeeded]
+title = "Successful dribbles"
+what = "The share of attempted dribbles that succeed."
+read = "High = when they take on a defender, they usually beat them."
+example = "60% = 3 successful dribbles out of 5."
+limit = "Players who try few can have high shares by chance: the cautious estimate corrects it."
+
+[metric.chances_created]
+title = "Chances created"
+what = "Passes that lead a team-mate to a shot, per 90 minutes."
+read = "Measures creativity and vision."
+example = "2 chances created per 90 minutes is a playmaker's number."
+limit = "It also depends on how much the team-mates shoot."
+
+[metric.big_chances_created]
+title = "Big chances created"
+what = "Passes that put a team-mate in front of a very clear chance, per 90 minutes."
+read = "Higher = creates real goal chances, not just shots."
+example = "A pass for an open goal is a big chance created, even if the team-mate misses."
+limit = "It is a judgement by whoever collects the data, not an exact measure."
+
+[metric.assists]
+title = "Assists"
+what = "Passes that lead directly to a goal, per 90 minutes."
+read = "Higher = often plays the decisive pass."
+example = "0.3 = about one assist every three matches."
+limit = "It depends on the team-mates' finishing: chances created is more stable."
+
+[metric.passes_into_final_third]
+title = "Passes into the final third"
+what = "Successful passes that take the ball into the last third of the pitch, per 90 minutes."
+read = "Measures who moves the team towards goal."
+example = "10 passes into the final third is typical of a good deep-lying midfielder."
+limit = "It does not tell a through ball from a simple pass down the wing."
+
+[metric.accurate_passes]
+title = "Pass accuracy"
+what = "The share of passes that reach a team-mate."
+read = "High = loses few balls when passing."
+example = "88% = 88 successful passes out of 100."
+limit = "Players who only pass short and backwards have high shares without taking risks."
+
+[metric.recoveries]
+title = "Ball recoveries"
+what = "Balls won back when they were loose or lost by the opponents, per 90 minutes."
+read = "Measures who gets the team going again."
+example = "7 recoveries per 90 minutes is a very active holding midfielder."
+limit = "It depends on how much the team leaves the ball to the opponents."
+
+[metric.interceptions]
+title = "Interceptions"
+what = "Opponents' passes intercepted, per 90 minutes. Adjusted for how much the opponent attacks and how much of the ball it has."
+read = "Higher = reads passing lanes well."
+example = "2 interceptions per 90 minutes is a good number."
+limit = "Players in a team that defends a lot have more chances to intercept."
+
+[metric.tackles]
+title = "Tackles"
+what = "Tackles won to take the ball from an opponent, per 90 minutes. Adjusted for how much the opponent attacks and how much of the ball it has."
+read = "Higher = steps in often and successfully."
+example = "3 tackles per 90 minutes for a full-back."
+limit = "A defender who positions well sometimes does not need to tackle."
+
+[metric.accurate_crosses]
+title = "Successful crosses"
+what = "Crosses that reach a team-mate, per 90 minutes."
+read = "Higher = often supplies the box."
+example = "1.5 successful crosses per 90 minutes for an attacking full-back."
+limit = "It depends on how much the team chooses to cross."
+
+[metric.aerials_won]
+title = "Aerial duels won"
+what = "The share of headed duels won."
+read = "High = dominates in the air."
+example = "70% = wins 7 headers out of 10."
+limit = "The height of the opponents met counts a lot."
+
+[metric.clearances]
+title = "Clearances"
+what = "Balls cleared from their own box, per 90 minutes. Adjusted for how much the opponent attacks and how much of the ball it has."
+read = "Higher = steps in often in dangerous moments."
+example = "5 clearances per 90 minutes for a centre-back under pressure."
+limit = "Many clearances can also mean a team always pinned back."
+
+[metric.long_balls_accurate]
+title = "Successful long balls"
+what = "Long balls that reach a team-mate, per 90 minutes."
+read = "Higher = can switch play or send the forwards through."
+example = "4 successful long balls for a ball-playing defender."
+limit = "It depends on the team's style."
+
+[metric.save_rate]
+title = "Saves from shots on target"
+what = "The share of shots on target saved by the goalkeeper."
+read = "High = saves much of what comes in."
+example = "75% = 3 saves from 4 shots on target."
+limit = "We do not know how hard the shots were."
+
+[metric.shot_stopping]
+title = "Goals prevented"
+what = "Goals conceded against the goals an average goalkeeper would concede from the same shots on target, judged by their expected goals (xG). Shown as the share of expected goals kept out."
+read = "Above 0% = concedes fewer than the shots deserve; below 0% = concedes goals an average keeper would stop. Facing many shots does not raise it."
+example = "+20% = 4 goals conceded where the shots were worth 5."
+limit = "Our xG does not see the keeper's position or the shot's power and placement; a few matches give a wide interval."
+
+[metric.keeper_high_claim]
+title = "High claims"
+what = "Crosses and high balls caught by coming off the line, per 90 minutes. Adjusted for how much the opponent attacks and how much of the ball it has."
+read = "Higher = commands the box on high balls."
+example = "1.5 high claims per 90 minutes."
+limit = "It depends on how many crosses the opponents try."
+
+[metric.keeper_sweeper]
+title = "Sweeper actions"
+what = "Interventions outside the box to beat a forward who was played through, per 90 minutes. Adjusted for how much the opponent attacks and how much of the ball it has."
+read = "Higher = modern goalkeeper who plays high."
+example = "One a match is a lot."
+limit = "It depends on how high the team defends."
+
+# ---------- team style features ----------
+
+[feature.possession]
+title = "Possession"
+what = "The share of time the team has the ball."
+read = "Above 50% = keeps the ball more than the opponent."
+example = "60% possession: a team that builds patiently."
+limit = "Teams that go ahead early often leave the ball to the others."
+
+[feature.long_ball_share]
+title = "Share of long balls"
+what = "How many passes in a hundred are successful long balls."
+read = "High = direct play, looking for depth at once."
+example = "15% long balls is a direct style."
+limit = "It changes a lot with the score of the match."
+
+[feature.territory]
+title = "Play in the opponents' half"
+what = "How many passes in a hundred the team makes in the opponents' half."
+read = "High = often plays near the opponents' goal."
+example = "A dominant team has high values."
+limit = "It does not say whether it then gets a shot away."
+
+[feature.shots]
+title = "Shots per match"
+what = "How many shots the team takes on average per match."
+read = "Higher = a team that attacks and shoots a lot."
+example = "15 shots a match is a lot at this level."
+limit = "Many long-range shots are worth less than a few from close."
+
+[feature.box_shot_share]
+title = "Share of shots from the box"
+what = "How many shots in a hundred are taken from inside the penalty area."
+read = "High = the team looks for shots close to goal."
+example = "70% from the box: a patient team that gets in before shooting."
+limit = "Over few matches it can depend on a couple of episodes."
+
+[feature.crosses]
+title = "Successful crosses"
+what = "Crosses that reach a team-mate, on average per match."
+read = "High = play down the wings."
+example = "6 successful crosses a match."
+limit = "It also depends on how tall the forwards are."
+
+[feature.def_actions_per_opp_possession]
+title = "Defensive pressure"
+what = "Tackles and interceptions, relative to how much the opponent keeps the ball."
+read = "High = an aggressive team that goes after the opponent."
+example = "Teams that press high have high values even when the opponent has little of the ball."
+limit = "It is an approximation: we have no player position data."
+
+# ---------- simulation and pizza plots ----------
+
+[concept.simulation]
+title = "Tournament simulation"
+what = "We have the computer play the remaining matches 20,000 times, each time with goals drawn at random according to the teams' strength, and we count how often each thing happens."
+read = "If a team wins the title in 5,000 of 20,000 simulated tournaments, its probability is 25%."
+example = "A draw in a knockout match goes to penalties, which we treat as a coin toss."
+limit = "The model only knows results: it knows nothing of injuries, suspensions or rotation."
+
+[concept.posterior]
+title = "Bayesian updating"
+what = "We start from an initial idea of each team's strength and correct it as the matches are played."
+read = "After every matchday and every round the estimate moves towards what was seen on the pitch, and becomes surer."
+example = "A team rated weak that wins three matches rises in the estimate, but not straight to the top."
+limit = "With few matches the initial idea still weighs a lot."
+
+[concept.prior_results]
+title = "Where the estimate starts"
+what = "Before kick-off we use the U17 national teams' results of the previous two years (qualifiers, tournaments and friendlies), the senior team's FIFA ranking, the U17 World Cup history and the level of the players' clubs."
+read = "Older matches and friendlies count less; tournament matches count in full."
+example = "A qualifier win 18 months ago is worth about a third of a win today."
+limit = "Teams that played little before the tournament start with a less certain estimate."
+
+[index.p_win]
+title = "Probability of winning the title"
+what = "The share of simulated tournaments in which the team lifts the trophy."
+read = "The probabilities of all the teams still in add up to 100%."
+example = "30% means about 3 times out of 10."
+limit = "It is not a certainty: even a team at 5% wins the tournament once in twenty."
+
+[index.expected_stage]
+title = "How far we expected them to go"
+what = "The round reached on average in the tournaments simulated before kick-off, on a scale from 0 (out in the groups) to 6 (champion)."
+read = "Compared with the round actually reached, it shows who surprised and who disappointed."
+example = "Expected 1.2 (about the round of 32), reached the semi-finals (4): a surprise of almost three rounds."
+limit = "For teams still in, the comparison is provisional."
+
+[index.percentile]
+title = "Percentile"
+what = "The position compared with the others: the 80th percentile means better than 80% of the comparison group."
+read = "50 is the median, exactly half-way. Above 50 better than half, below 50 worse."
+example = "A midfielder at the 90th percentile in key passes is among the best 10 in 100 of their role."
+limit = "It depends on the comparison group: players are compared with their role, teams with each other."
+
+[concept.pizza]
+title = "Pizza plot"
+what = "A circle split into slices, one per metric: the longer the slice, the higher the percentile."
+read = "The dashed circle is the median (50): a slice that goes beyond it is above half of the group."
+example = "A striker with long shooting slices and short tackling slices shoots a lot and defends little."
+limit = "It shows the position, not the absolute value: under every pizza there is the table with the numbers."
+
+[concept.split]
+title = "Against whom"
+what = "Per-90 production split between matches against the stronger and the weaker half of the field, using the team model's strength."
+read = "If nearly everything came against the weaker teams, read the overall number with care."
+example = "4 goals: 0 against the stronger half in 90', 4 against the weaker half in 90'."
+limit = "Raw values, not adjusted for luck; with 1–2 matches on each side they say little. Success rates are not split."
+
+[concept.team_share]
+title = "Weight in the team"
+what = "The share of the team's shots, chances, touches in the box or goals that goes through the player, over the tournament."
+read = "30% of shots = almost one team shot in three is his."
+example = "A striker with 35% of the shots is the main finisher."
+limit = "Depends on minutes too: players who play less have lower shares. It does not separate shot quality."
+
+[concept.similar]
+title = "Similar profiles"
+what = "Players in the same role with the closest statistical profile, on the role's statistics already adjusted for minutes."
+read = "100% = same profile; below 50% the likeness is weak."
+example = "A winger who dribbles and creates a lot will find other wingers with the same mix."
+limit = "Compares the shape of the numbers, not the level: two similar players can be worth very different amounts. Only the role's statistics count."
+
+[concept.xg]
+title = "Expected goals (xG)"
+what = "How many goals the chances were worth. Each shot gets the probability that a similar shot becomes a goal, estimated by us on every shot of the tournament: distance and angle to goal, head or foot, open play or set piece."
+read = "Higher = more or cleaner chances. Goals well above xG = great finishing or luck; well below = wasted chances or bad luck."
+example = "A shot from the penalty spot in open play is worth about 0.25; a shot from 30 metres less than 0.03. A penalty is always worth 0.76."
+limit = "We do not see where the keeper and defenders are or how the ball arrives: two shots from the same spot are worth the same."
+
+[concept.rae]
+title = "Relative age effect"
+what = "Youth football is played in age bands: players born early in the band are older, and usually taller and stronger, than those born later. Coaches tend to pick them more often. Here the band starts on 1 January 2009, so a player born in 2010 is a year younger than one born in the same month of 2009."
+read = "Among players born in the same year, without the effect each quarter would hold about 25% of the players. The further the first quarter is above 25% and the last below, the stronger the effect."
+example = "If, among those born in 2009, 40% were born January–March and 15% October–December, there are almost three early-born players for each late-born one."
+limit = "Births are not spread perfectly evenly through the year in every country, and some players are registered on 1 January when the exact date is unknown: small gaps from 25% mean little."
+
+[concept.p_value]
+title = "Could it be luck?"
+what = "How often a spread at least this uneven would come up by chance if the month of birth did not matter at all (chi-square test against 25% per quarter)."
+read = "The smaller the number, the harder it is to explain the pattern as luck. Below 5% we usually call it a real pattern."
+example = "Less than 1 in 1,000: with a thousand players picked regardless of birth month, a spread like this would practically never happen."
+limit = "It says whether the effect exists, not how big it is: for that look at the shares and at the Jan–Mar to Oct–Dec ratio."
+
+[index.young_stars]
+title = "A year younger, already at the top"
+what = "Players born at least a year after the start of the band (2010 or later) whose performance score ranks in the top quarter of the tournament."
+read = "Compared with the oldest players allowed they have at least a year less physical development: when the gap closes, their room to grow can be larger."
+example = "A midfielder born in April 2010 and tenth in the ranking plays against opponents up to 15 months older."
+limit = "A few matches are not enough to judge a career: the score's band shows how uncertain the estimate is, and age is only one factor among many."

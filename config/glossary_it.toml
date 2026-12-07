@@ -1,0 +1,425 @@
+# Glossario del sito: una scheda per ogni indice, metrica o concetto.
+# Chiavi: title (nome breve), what (cos'è), read (come leggerlo), example (un esempio), limit (il limite principale).
+# Linguaggio semplice: chi legge non è uno statistico.
+
+# ---------- concetti generali ----------
+[concept.per90]
+title = "Ogni 90 minuti"
+what = "Il numero di azioni rapportato a una partita intera, così chi ha giocato 30 minuti si confronta alla pari con chi ne ha giocati 300."
+read = "Più alto = lo fa più spesso quando è in campo."
+example = "2 tiri in 45 minuti diventano 4 tiri ogni 90 minuti."
+limit = "Con pochi minuti il numero oscilla molto: per questo usiamo la stima prudente."
+
+[concept.prudent]
+title = "Stima prudente"
+what = "Il valore che diamo a un giocatore dopo averlo avvicinato alla media del suo ruolo, tanto più quanto meno ha giocato."
+read = "Chi ha molti minuti resta vicino ai suoi numeri reali; chi ne ha pochi viene tirato verso la media."
+example = "Un gol in 10 minuti non fa di nessuno il miglior bomber: la stima resta vicina alla media degli attaccanti."
+limit = "Un vero fenomeno con poche presenze viene sottovalutato all'inizio, finché non accumula minuti."
+
+[concept.interval]
+title = "Quanto siamo sicuri"
+what = "La fascia entro cui cade il valore vero con buona probabilità (9 volte su 10)."
+read = "Fascia stretta = siamo abbastanza sicuri. Fascia larga = abbiamo visto poco, il valore può essere molto diverso."
+example = "Due giocatori con lo stesso punto ma fasce diverse: del primo siamo più sicuri."
+limit = "Dipende dai dati che abbiamo: conteggi di azioni e un xG costruito da noi, senza dati di posizione dei giocatori."
+
+[concept.opponent]
+title = "Correzione per l'avversario"
+what = "I numeri fatti contro squadre deboli contano un po' meno, quelli contro squadre forti un po' di più."
+read = "Il valore che vedi è già corretto: non serve fare la tara a mano."
+example = "Tre gol a una squadra che ne subisce sei a partita valgono meno di tre gol a una difesa solida."
+limit = "La forza delle squadre è stimata su poche partite, quindi anche la correzione è approssimativa."
+
+[concept.minutes]
+title = "Minuti minimi"
+what = "Sotto una certa soglia di minuti un giocatore non entra in classifiche e liste."
+read = "90 minuti, cioè una partita intera. Il punteggio è già prudente con chi ha giocato poco, quindi non serve una soglia più alta."
+example = "Chi è entrato tre volte nel finale non compare tra i talenti, anche se ha segnato."
+limit = "Esclude anche riserve forti che hanno giocato poco."
+
+[concept.index100]
+title = "Indice 100 = media"
+what = "Un modo per confrontare gruppi diversi: 100 è la media di tutto il torneo."
+read = "120 = il 20% sopra la media; 80 = il 20% sotto."
+example = "Possesso a 110 per le squadre ancora in corsa: tengono la palla più della media."
+limit = "Dice se un gruppo è sopra o sotto la media, non perché."
+
+[concept.map]
+title = "Mappa dei modi di giocare"
+what = "Riassumiamo sette caratteristiche di gioco di ogni squadra in una mappa a due dimensioni: squadre vicine giocano in modo simile."
+read = "Contano le distanze, non la posizione esatta. Le direzioni della mappa sono descritte a parole sotto il grafico."
+example = "Due squadre che fanno molto possesso e pochi lanci lunghi finiscono vicine, anche se una vince e l'altra perde."
+limit = "Comprimere sette numeri in due fa perdere un po' di dettaglio. (Il nome tecnico è analisi delle componenti principali, PCA.)"
+
+[concept.family]
+title = "Famiglia di stile"
+what = "Un gruppo di squadre che giocano in modo simile, trovato automaticamente dai dati."
+read = "Il nome della famiglia dice in cosa si distingue di più dalla media (↑ più del solito, ↓ meno del solito)."
+example = "\"Possesso palla ↑ · Lanci lunghi ↓\": squadre che costruiscono palla a terra."
+limit = "Con 3-7 partite a squadra le famiglie possono cambiare quando arrivano nuove partite."
+
+[concept.strength]
+title = "Forza stimata"
+what = "Quanto una squadra segna e subisce rispetto alle altre, tenendo conto di chi ha incontrato. Si parte dal ranking FIFA e lo si aggiorna con i risultati."
+read = "Attacco alto = segna più del previsto; difesa alta = subisce meno del previsto."
+example = "Una squadra che ha battuto solo avversari deboli sale meno di una che ha battuto squadre forti."
+limit = "Poche partite: una goleada pesa ancora molto."
+
+# ---------- indici dei giocatori ----------
+
+[index.score]
+title = "Punteggio di rendimento"
+what = "Un voto costruito solo dalle azioni in campo: per ogni ruolo pesiamo le statistiche che contano di più (gol per gli attaccanti, intercetti per i difensori…)."
+read = "0 = un giocatore medio del suo ruolo. Positivo = meglio della media, negativo = peggio."
+example = "+1 vuol dire nettamente sopra la media del ruolo."
+limit = "Non usa voti di siti esterni né giudizi soggettivi; non vede ciò che i numeri non contano, come posizionamento e movimenti senza palla."
+
+[index.p_top20]
+title = "Probabilità top 20%"
+what = "Quanto è probabile che il giocatore sia davvero tra i migliori 20% del suo ruolo, considerando quanto siamo sicuri della stima."
+read = "90% = quasi certamente tra i migliori; 50% = forse sì, forse no."
+example = "Due giocatori con lo stesso punteggio: quello con più minuti ha una probabilità più netta."
+limit = "Vale dentro questo torneo, non è una previsione sulla carriera."
+
+[index.obscurity]
+title = "Indice Fuori radar"
+what = "Quanto un giocatore è poco conosciuto: nazionale con poca storia, club piccolo, poca visibilità sui media."
+read = "Da 0 (molto noto) a 1 (quasi sconosciuto)."
+example = "Un ragazzo di una nazionale debuttante che gioca in un club locale è molto fuori radar."
+limit = "La visibilità sui media si basa sui follower di SofaScore, app molto più diffusa in alcuni Paesi che in altri: i giocatori di quei Paesi risultano meno fuori radar di quanto siano davvero."
+
+[index.gem]
+title = "Hidden gem"
+what = "Un giocatore che rende come i migliori ma viene da un contesto poco visibile."
+read = "Serve tutto insieme: almeno 90 minuti, probabilità top 20% di almeno 50% e indice Fuori radar di almeno 0,6."
+example = "Il miglior centrocampista di una nazionale minore che gioca in un campionato poco seguito."
+limit = "Le soglie sono una scelta: chi sta appena sotto può comparire o sparire da un aggiornamento all'altro."
+
+[component.nation]
+title = "Nazionale poco nota"
+what = "Quanto è lontana dai riflettori la nazionale: ranking FIFA e numero di partecipazioni ai Mondiali U17."
+read = "Alto = nazionale piccola o alla prima esperienza."
+example = "Una debuttante ha un valore vicino a 1."
+limit = "Il ranking della nazionale maggiore non dice tutto sulle giovanili."
+
+[component.club]
+title = "Club poco noto"
+what = "Il livello del club in cui gioca il ragazzo, dalla lista ufficiale FIFA: le grandi accademie per nome, gli altri club secondo il calcio del loro Paese."
+read = "Alto = club piccolo o campionato minore; 0 = grande accademia europea."
+example = "Barcellona o Real Madrid danno 0."
+limit = "Dentro lo stesso Paese non distingue un club di vertice da uno minore, se non è tra le grandi accademie che riconosciamo per nome."
+
+[component.media]
+title = "Poca visibilità"
+what = "Quanto se ne parla: follower su SofaScore."
+read = "Alto = pochi lo seguono."
+example = "Un ragazzo tra i meno seguiti del torneo ha un valore vicino a 1."
+limit = "I follower dipendono anche da quanto è popolare l'app nel suo paese."
+
+# ---------- metriche (statistiche per ruolo) ----------
+
+[metric.goals]
+title = "Gol"
+what = "Gol segnati, ogni 90 minuti."
+read = "Più alto = segna più spesso."
+example = "0,5 = un gol ogni due partite."
+limit = "Su poche partite i gol oscillano molto: per questo pesano meno dei gol attesi (xG), che guardano la qualità delle occasioni."
+
+[metric.xg]
+title = "Gol attesi (xG)"
+what = "I gol attesi dei tiri di un giocatore, ogni 90 minuti: quanto sono buone e quante sono le sue occasioni."
+read = "Più alto = arriva più spesso a tirare da posizioni buone."
+example = "0,5 xG ogni 90 minuti = un'occasione da gol vero circa ogni partita."
+limit = "Include i rigori: chi li calcia parte avvantaggiato."
+
+[metric.total_shots]
+title = "Tiri"
+what = "Tutti i tiri tentati, ogni 90 minuti."
+read = "Misura quanto un giocatore cerca la porta."
+example = "3 tiri ogni 90 minuti è tanto per un ragazzo di 17 anni."
+limit = "Non distingue un tiro da 35 metri da uno a porta vuota."
+
+[metric.shots_on_target]
+title = "Tiri in porta"
+what = "Tiri che costringono il portiere a intervenire o finiscono in rete, ogni 90 minuti."
+read = "Più alto = tira spesso e con precisione."
+example = "1,5 tiri in porta ogni 90 minuti."
+limit = "Non conta la difficoltà del tiro."
+
+[metric.touches_opp_box]
+title = "Tocchi in area avversaria"
+what = "Quante volte tocca palla nell'area di rigore avversaria, ogni 90 minuti."
+read = "Dice quanto un attaccante riesce a entrare nella zona pericolosa."
+example = "8 tocchi in area: è spesso lì dove nascono i gol."
+limit = "Dipende molto da quanto attacca la squadra."
+
+[metric.dribbles_succeeded]
+title = "Dribbling riusciti"
+what = "La percentuale di dribbling tentati che riescono."
+read = "Alto = quando punta l'uomo, di solito lo salta."
+example = "60% = 3 dribbling riusciti su 5."
+limit = "Chi ne tenta pochi può avere percentuali alte per caso: la stima prudente lo corregge."
+
+[metric.chances_created]
+title = "Occasioni create"
+what = "Passaggi che portano un compagno al tiro, ogni 90 minuti."
+read = "Misura la fantasia e la visione di gioco."
+example = "2 occasioni create ogni 90 minuti è un numero da regista offensivo."
+limit = "Dipende anche da quanto i compagni tirano."
+
+[metric.big_chances_created]
+title = "Grandi occasioni create"
+what = "Passaggi che mettono un compagno davanti a un'occasione molto chiara, ogni 90 minuti."
+read = "Più alto = crea occasioni da gol vere, non solo tiri."
+example = "Un assist a porta vuota è una grande occasione creata, anche se il compagno sbaglia."
+limit = "È un giudizio di chi raccoglie i dati, non una misura esatta."
+
+[metric.assists]
+title = "Assist"
+what = "Passaggi che portano direttamente al gol, ogni 90 minuti."
+read = "Più alto = serve spesso il passaggio decisivo."
+example = "0,3 = un assist ogni tre partite circa."
+limit = "Dipende dalla mira dei compagni: occasioni create è più stabile."
+
+[metric.passes_into_final_third]
+title = "Passaggi nell'ultimo terzo"
+what = "Passaggi riusciti che portano la palla nell'ultimo terzo di campo, ogni 90 minuti."
+read = "Misura chi fa avanzare la squadra verso la porta."
+example = "10 passaggi nell'ultimo terzo è tipico di un buon centrocampista di costruzione."
+limit = "Non distingue un passaggio filtrante da uno semplice sulla fascia."
+
+[metric.accurate_passes]
+title = "Precisione passaggi"
+what = "La percentuale di passaggi che arrivano a un compagno."
+read = "Alto = perde pochi palloni passando."
+example = "88% = 88 passaggi riusciti su 100."
+limit = "Chi passa solo corto e all'indietro ha percentuali alte senza rischiare."
+
+[metric.recoveries]
+title = "Palloni recuperati"
+what = "Palloni riconquistati quando erano liberi o persi dagli avversari, ogni 90 minuti."
+read = "Misura chi rimette in moto la squadra."
+example = "7 recuperi ogni 90 minuti è un mediano molto attivo."
+limit = "Dipende da quanto la squadra lascia la palla agli avversari."
+
+[metric.interceptions]
+title = "Intercetti"
+what = "Passaggi avversari intercettati, ogni 90 minuti. Corretto per quanto attacca l'avversario e per quanto tiene palla."
+read = "Più alto = legge bene le linee di passaggio."
+example = "2 intercetti ogni 90 minuti è un buon numero."
+limit = "Chi gioca in una squadra che difende molto ha più occasioni di intercettare."
+
+[metric.tackles]
+title = "Contrasti"
+what = "Contrasti vinti per togliere la palla all'avversario, ogni 90 minuti. Corretto per quanto attacca l'avversario e per quanto tiene palla."
+read = "Più alto = interviene spesso con successo."
+example = "3 contrasti ogni 90 minuti per un terzino."
+limit = "Un difensore che si posiziona bene a volte non ha bisogno di contrastare."
+
+[metric.accurate_crosses]
+title = "Cross riusciti"
+what = "Cross che arrivano a un compagno, ogni 90 minuti."
+read = "Più alto = rifornisce spesso l'area."
+example = "1,5 cross riusciti ogni 90 minuti per un terzino offensivo."
+limit = "Dipende da quanto la squadra sceglie di crossare."
+
+[metric.aerials_won]
+title = "Duelli aerei vinti"
+what = "La percentuale di contrasti di testa vinti."
+read = "Alto = domina sulle palle alte."
+example = "70% = vince 7 colpi di testa su 10."
+limit = "Conta molto l'altezza degli avversari incontrati."
+
+[metric.clearances]
+title = "Respinte"
+what = "Palloni allontanati dalla propria area, ogni 90 minuti. Corretto per quanto attacca l'avversario e per quanto tiene palla."
+read = "Più alto = interviene spesso nei momenti di pericolo."
+example = "5 respinte ogni 90 minuti per un centrale sotto pressione."
+limit = "Tante respinte possono voler dire anche squadra sempre schiacciata."
+
+[metric.long_balls_accurate]
+title = "Lanci lunghi riusciti"
+what = "Lanci lunghi che arrivano a un compagno, ogni 90 minuti."
+read = "Più alto = sa cambiare gioco o lanciare gli attaccanti."
+example = "4 lanci riusciti per un difensore che imposta."
+limit = "Dipende dallo stile della squadra."
+
+[metric.save_rate]
+title = "Parate su tiri in porta"
+what = "La percentuale di tiri in porta parati dal portiere."
+read = "Alto = para molto di quello che arriva."
+example = "75% = 3 parate su 4 tiri in porta."
+limit = "Non sappiamo quanto erano difficili i tiri."
+
+[metric.shot_stopping]
+title = "Gol evitati"
+what = "Gol subiti rispetto a quelli che un portiere medio subirebbe sugli stessi tiri in porta, pesati con i gol attesi (xG). Mostrato come quota dei gol attesi tenuti fuori."
+read = "Sopra lo 0% = subisce meno di quanto i tiri meritino; sotto = subisce gol che un portiere medio fermerebbe. Ricevere tanti tiri non lo alza."
+example = "+20% = 4 gol subiti dove i tiri ne valevano 5."
+limit = "Il nostro xG non vede la posizione del portiere né potenza e angolo del tiro; con poche partite l'intervallo è ampio."
+
+[metric.keeper_high_claim]
+title = "Uscite alte"
+what = "Cross e palle alte bloccate in uscita, ogni 90 minuti. Corretto per quanto attacca l'avversario e per quanto tiene palla."
+read = "Più alto = comanda l'area sulle palle alte."
+example = "1,5 uscite alte ogni 90 minuti."
+limit = "Dipende da quanti cross tentano gli avversari."
+
+[metric.keeper_sweeper]
+title = "Uscite da libero"
+what = "Interventi fuori dall'area per anticipare un attaccante lanciato, ogni 90 minuti. Corretto per quanto attacca l'avversario e per quanto tiene palla."
+read = "Più alto = portiere moderno, che gioca alto."
+example = "Un'uscita a partita è tanto."
+limit = "Dipende da quanto alta difende la squadra."
+
+# ---------- caratteristiche di stile delle squadre ----------
+
+[feature.possession]
+title = "Possesso palla"
+what = "La percentuale di tempo in cui la squadra ha la palla."
+read = "Sopra 50% = tiene la palla più dell'avversario."
+example = "60% di possesso: squadra che costruisce con pazienza."
+limit = "Chi va in vantaggio presto spesso lascia la palla agli altri."
+
+[feature.long_ball_share]
+title = "Quota di lanci lunghi"
+what = "Quanti passaggi su cento sono lanci lunghi riusciti."
+read = "Alto = gioco diretto, si cerca subito la profondità."
+example = "15% di lanci lunghi è uno stile diretto."
+limit = "Cambia molto in base al punteggio della partita."
+
+[feature.territory]
+title = "Gioco nella metà avversaria"
+what = "Quanti passaggi su cento la squadra fa nella metà campo avversaria."
+read = "Alto = gioca spesso vicino alla porta avversaria."
+example = "Una squadra dominante ha valori alti."
+limit = "Non dice se poi arriva al tiro."
+
+[feature.shots]
+title = "Tiri a partita"
+what = "Quanti tiri fa la squadra in media per partita."
+read = "Più alto = squadra che attacca e conclude molto."
+example = "15 tiri a partita è tanto a questo livello."
+limit = "Tanti tiri da lontano valgono meno di pochi tiri da vicino."
+
+[feature.box_shot_share]
+title = "Quota di tiri dall'area"
+what = "Quanti tiri su cento partono dall'area di rigore."
+read = "Alto = la squadra cerca tiri vicino alla porta."
+example = "70% dall'area: squadra paziente, che entra prima di tirare."
+limit = "Su poche partite può dipendere da un paio di episodi."
+
+[feature.crosses]
+title = "Cross riusciti"
+what = "Cross che arrivano a un compagno, in media per partita."
+read = "Alto = gioco sulle fasce."
+example = "6 cross riusciti a partita."
+limit = "Dipende anche da quanto sono alti gli attaccanti."
+
+[feature.def_actions_per_opp_possession]
+title = "Pressione difensiva"
+what = "Contrasti e intercetti, rapportati a quanto l'avversario tiene la palla."
+read = "Alto = squadra aggressiva, che va a prendere l'avversario."
+example = "Le squadre che pressano alto hanno valori alti anche con poco possesso avversario."
+limit = "È un'approssimazione: non abbiamo dati di posizione dei giocatori."
+
+# ---------- simulazione e pizza plot ----------
+
+[concept.simulation]
+title = "Simulazione del torneo"
+what = "Facciamo giocare al computer le partite che mancano 20.000 volte, ogni volta con gol estratti a caso secondo la forza delle squadre, e contiamo quante volte succede ogni cosa."
+read = "Se una squadra vince il titolo in 5.000 tornei simulati su 20.000, la sua probabilità è del 25%."
+example = "Un pareggio a eliminazione diretta va ai rigori, che trattiamo come testa o croce."
+limit = "Il modello conosce solo i risultati: non sa di infortuni, squalifiche o turnover."
+
+[concept.posterior]
+title = "Aggiornamento bayesiano"
+what = "Partiamo da un'idea iniziale sulla forza di ogni squadra e la correggiamo man mano che si giocano le partite."
+read = "Dopo ogni giornata e ogni turno la stima si sposta verso quello che si è visto in campo, e diventa più sicura."
+example = "Una squadra data per debole che vince tre partite sale nella stima, ma non fino in cima in un colpo solo."
+limit = "Con poche partite l'idea iniziale pesa ancora molto."
+
+[concept.prior_results]
+title = "Da dove parte la stima"
+what = "Prima del calcio d'inizio usiamo i risultati delle nazionali U17 nei due anni precedenti (qualificazioni, tornei e amichevoli), il ranking FIFA della nazionale maggiore, la storia ai Mondiali U17 e il livello dei club dei convocati."
+read = "Le partite più vecchie e le amichevoli contano meno; quelle del torneo contano per intero."
+example = "Una vittoria in qualificazione di 18 mesi fa vale circa un terzo di una vittoria di oggi."
+limit = "Le squadre che hanno giocato poco prima del torneo partono con una stima più incerta."
+
+[index.p_win]
+title = "Probabilità di vincere il titolo"
+what = "La quota di tornei simulati in cui la squadra alza la coppa."
+read = "Le probabilità di tutte le squadre ancora in corsa sommano a 100%."
+example = "30% vuol dire circa 3 volte su 10."
+limit = "Non è una certezza: anche una squadra al 5% vince il torneo una volta su venti."
+
+[index.expected_stage]
+title = "Fin dove ci aspettavamo che arrivasse"
+what = "Il turno raggiunto in media nei tornei simulati prima del calcio d'inizio, su una scala da 0 (fuori ai gironi) a 6 (campione)."
+read = "Confrontato con il turno raggiunto davvero, dice chi ha sorpreso e chi ha deluso."
+example = "Atteso 1,2 (circa i sedicesimi), arrivata in semifinale (4): una sorpresa di quasi tre turni."
+limit = "Per chi è ancora in corsa il confronto è provvisorio."
+
+[index.percentile]
+title = "Percentile"
+what = "La posizione rispetto agli altri: il percentile 80 vuol dire meglio dell'80% del gruppo di confronto."
+read = "50 è la mediana, cioè esattamente a metà. Sopra 50 meglio della metà, sotto 50 peggio."
+example = "Un centrocampista al percentile 90 nei passaggi chiave è tra i migliori 10 su 100 del suo ruolo."
+limit = "Dipende dal gruppo di confronto: i giocatori sono confrontati con il loro ruolo, le squadre tra loro."
+
+[concept.pizza]
+title = "Pizza plot"
+what = "Un cerchio diviso in spicchi, uno per metrica: più lo spicchio è lungo, più alto è il percentile."
+read = "Il cerchio tratteggiato è la mediana (50): uno spicchio che lo supera è sopra la metà del gruppo."
+example = "Un attaccante con lunghi gli spicchi dei tiri e corti quelli dei contrasti tira molto e difende poco."
+limit = "Mostra la posizione, non il valore assoluto: sotto ogni pizza c'è la tabella con i numeri."
+
+[concept.split]
+title = "Contro chi"
+what = "La produzione per 90' divisa tra partite contro la metà più forte e la metà più debole del torneo, secondo la forza stimata dal modello squadre."
+read = "Se quasi tutto arriva contro le più deboli, il numero complessivo va preso con cautela."
+example = "4 gol: 0 contro le più forti in 90', 4 contro le più deboli in 90'."
+limit = "Valori grezzi, non corretti per il caso; con 1–2 partite per lato dicono poco. Le percentuali di riuscita non sono divise."
+
+[concept.team_share]
+title = "Peso nella squadra"
+what = "Quota dei tiri, delle occasioni, dei tocchi in area o dei gol della squadra che passa dal giocatore, nelle partite del torneo."
+read = "30% dei tiri = quasi un tiro su tre della squadra è suo."
+example = "Una punta con il 35% dei tiri è il terminale principale."
+limit = "Dipende anche dai minuti: chi gioca meno ha quote più basse. Non distingue la qualità dei tiri."
+
+[concept.similar]
+title = "Profili simili"
+what = "I giocatori dello stesso ruolo con il profilo statistico più vicino, sulle statistiche del ruolo già corrette per i minuti."
+read = "100% = stesso profilo; sotto il 50% la somiglianza è debole."
+example = "Un esterno che dribbla e crea molto troverà altri esterni con lo stesso mix."
+limit = "Confronta lo stile dei numeri, non il livello: due giocatori simili possono valere molto diversamente. Contano solo le statistiche del ruolo."
+
+[concept.xg]
+title = "Gol attesi (xG)"
+what = "Quanti gol valevano le occasioni avute. Ogni tiro riceve la probabilità che un tiro simile diventi gol, stimata da noi su tutti i tiri del torneo: distanza e angolo dalla porta, testa o piede, azione o palla inattiva."
+read = "Più alto = occasioni più numerose o più pulite. Gol molto sopra gli xG = mira ottima o fortuna; molto sotto = occasioni sprecate o sfortuna."
+example = "Un tiro dal dischetto del rigore in azione vale circa 0,25; un tiro da 30 metri meno di 0,03. Un rigore vale sempre 0,76."
+limit = "Non vediamo dove sono portiere e difensori né come arriva il pallone: due tiri dallo stesso punto valgono uguale."
+
+[concept.rae]
+title = "Effetto età relativa"
+what = "Nel calcio giovanile si gioca per fasce d'età: chi è nato nei primi mesi della fascia è più grande, e di solito più alto e più forte fisicamente, di chi è nato dopo. Gli allenatori tendono a sceglierlo più spesso. Qui la fascia parte dal 1° gennaio 2009, quindi un nato nel 2010 ha un anno in meno di un nato nello stesso mese del 2009."
+read = "Tra nati nello stesso anno, senza l'effetto ogni trimestre avrebbe circa il 25% dei giocatori. Più il primo trimestre è sopra il 25% e l'ultimo sotto, più l'effetto è forte."
+example = "Se tra i nati nel 2009 il 40% è nato tra gennaio e marzo e il 15% tra ottobre e dicembre, ci sono quasi tre nati presto per ogni nato tardi."
+limit = "Le nascite non sono distribuite in modo perfettamente uniforme nell'anno in ogni paese, e alcuni giocatori sono registrati al 1° gennaio quando la data esatta non è nota: piccoli scarti dal 25% dicono poco."
+
+[concept.p_value]
+title = "Può essere un caso?"
+what = "Quanto spesso uno squilibrio almeno così grande uscirebbe per caso se il mese di nascita non contasse per niente (test del chi quadrato contro il 25% per trimestre)."
+read = "Più il numero è piccolo, più è difficile spiegare lo squilibrio con il caso. Sotto il 5% di solito lo consideriamo reale."
+example = "Meno di 1 su 1.000: scegliendo mille giocatori senza guardare il mese di nascita, uno squilibrio così non capiterebbe praticamente mai."
+limit = "Dice se l'effetto c'è, non quanto è grande: per quello guarda le quote e il rapporto tra nati gen–mar e ott–dic."
+
+[index.young_stars]
+title = "Un anno più giovani, già in alto"
+what = "Giocatori nati almeno un anno dopo l'inizio della fascia (dal 2010 in poi) con un punteggio di rendimento nel primo quarto della classifica del torneo."
+read = "Rispetto ai più grandi ammessi hanno almeno un anno di sviluppo fisico in meno: quando il divario si chiude, il loro margine di crescita può essere maggiore."
+example = "Un centrocampista nato nell'aprile 2010 decimo in classifica gioca contro avversari fino a 15 mesi più grandi."
+limit = "Poche partite non bastano per giudicare una carriera: la banda del punteggio mostra quanto è incerta la stima, e l'età è solo uno dei tanti fattori."

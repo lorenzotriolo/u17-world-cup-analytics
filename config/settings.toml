@@ -1,0 +1,13 @@
+# U17 analytics settings. All values are optional (defaults in src/u17/config.py).
+data_dir = "data"
+
+[model]
+method = "nuts"          # "advi" for fast matchday updates
+draws = 1000
+seed = 17
+opp_prior_beta = 0.3
+opp_ridge = 2.0
+gem_min_minutes = 90
+gem_min_p_top20 = 0.5
+gem_min_obscurity = 0.6
+obscurity_weights = { nation = 0.4, club = 0.4, media = 0.2 }
