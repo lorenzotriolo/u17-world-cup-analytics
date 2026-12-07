@@ -286,6 +286,10 @@ details.data summary { cursor: pointer; color: var(--ink-2); }
 footer.foot { margin-top: 56px; border-top: 4px solid var(--ink); padding: 18px 0 40px; font: 400 14px/1.5 var(--figures); color: var(--ink-2); }
 footer.foot p { margin: 4px 0; max-width: 90ch; }
 footer.foot .upd { color: var(--ink); font-weight: 500; }
+footer.foot .author { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 6px; display: inline-block; }
+footer.foot .author p { margin: 0; }
+footer.foot .author p:first-child { color: var(--ink); font-weight: 500; }
+footer.foot .author .links { display: flex; gap: 16px; margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .mast nav, .theme, .gi { display: none; } }

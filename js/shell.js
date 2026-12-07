@@ -41,6 +41,12 @@ function masthead(current) {
   return mast;
 }
 
+// Author credit in the footer: profile links, opened in a new tab.
+const AUTHOR_LINKS = [
+  ["LinkedIn", "https://www.linkedin.com/in/lorenzo-triolo-415b7a265/"],
+  ["GitHub", "https://github.com/lorenzotriolo"],
+];
+
 function footer(meta) {
   const f = document.createElement("footer");
   f.className = "foot";
@@ -50,7 +56,9 @@ function footer(meta) {
     : null;
   f.innerHTML = `<div class="wrap">${when ? `<p class="upd">${esc(t("site.updated", { date: when }))}</p>` : ""}
     <p>${esc(t("site.foot_sources"))}</p>
-    <p>${esc(t("site.foot_about"))} <a href="metodo.html">${esc(t("site.foot_method"))}</a></p></div>`;
+    <p>${esc(t("site.foot_about"))} <a href="metodo.html">${esc(t("site.foot_method"))}</a></p>
+    <div class="author"><p>${esc(t("site.foot_author"))}</p><p class="links">${AUTHOR_LINKS.map(([label, url]) =>
+      `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`).join("")}</p></div></div>`;
   return f;
 }
 

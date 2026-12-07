@@ -14,7 +14,8 @@ export const T = /*T*/{
     "sections": "Sezioni",
     "skip": "Vai al contenuto",
     "foot_about": "Progetto indipendente di analisi dati, non affiliato alla FIFA.",
-    "foot_method": "Metodologia e limiti"
+    "foot_method": "Metodologia e limiti",
+    "foot_author": "Progetto di Lorenzo Triolo"
   },
   "nav": {
     "home": "Inizio",
@@ -276,20 +277,6 @@ export const T = /*T*/{
   "metodo": {
     "h1": "Come sono fatti questi numeri",
     "dek": "Da dove vengono i dati, come sono costruite le stime e dove possono sbagliare. Senza formule.",
-    "sources": "Le fonti",
-    "col_source": "Fonte",
-    "col_use": "Cosa ci dà",
-    "col_cov": "Copertura",
-    "col_state": "Stato",
-    "fotmob": "Formazioni, risultati, statistiche di ogni giocatore",
-    "sofascore": "Date di nascita, follower, mappe di tiro",
-    "transfermarkt": "Valori di mercato e club",
-    "fifa": "Lista ufficiale delle rose: club, altezze, allenatori",
-    "state_ok": "attiva",
-    "state_blocked": "ci ha chiesto di fermarci: non la usiamo più",
-    "state_manual": "file salvato a mano",
-    "cov_matches": "{n} partite",
-    "cov_players": "{n} giocatori",
     "how": "Come ragioniamo",
     "how_1": "Contiamo le azioni di ogni giocatore ogni 90 minuti e le confrontiamo con quelle degli altri nello stesso ruolo.",
     "how_2": "Chi ha giocato poco viene avvicinato alla media del ruolo: un buon esordio non basta per essere primi.",
@@ -299,8 +286,8 @@ export const T = /*T*/{
     "limits": "I limiti",
     "lim_1": "Ogni squadra ha giocato da 3 a 7 partite: è poco, le stime cambiano a ogni giornata.",
     "lim_2": "I gol attesi (xG) sono un nostro modello sulle mappe dei tiri SofaScore (distanza, angolo, testa o piede, tipo di azione); non abbiamo i dati di posizione di portieri e difensori.",
-    "lim_3": "Transfermarkt ci ha chiesto di fermarci e lo abbiamo fatto: i valori di mercato sono parziali, e per questo li mostriamo solo come informazione, fuori da ogni indice.",
-    "lim_4": "I dati sono raccolti lentamente, per uso personale e di studio; qui ci sono solo numeri derivati, non i dati grezzi.",
+    "lim_3": "Progetto personale e di studio, non affiliato a FIFA né alle fonti dei dati: qui ci sono solo numeri derivati.",
+    "lim_4": "La simulazione non sa di infortuni, squalifiche e turnover, e tratta i rigori come una moneta.",
     "glossary": "Il glossario",
     "glossary_note": "Tutte le schede che si aprono passando sul segno i.",
     "g_concept": "Concetti di base",
@@ -313,8 +300,7 @@ export const T = /*T*/{
     "g_example": "Un esempio",
     "g_limit": "Attenzione",
     "how_6": "Per la simulazione stimiamo la forza di ogni squadra con un modello bayesiano: si parte dai risultati delle nazionali U17 nei due anni prima del torneo, dal ranking della nazionale maggiore, dalla storia ai Mondiali U17 e dal livello dei club, e la stima si aggiorna dopo ogni giornata e ogni turno.",
-    "how_7": "Poi giochiamo 20.000 volte le partite che mancano: i gol sono estratti a caso secondo la forza delle due squadre, un pareggio a eliminazione diretta è testa o croce (i rigori).",
-    "lim_5": "La simulazione non sa di infortuni, squalifiche e turnover, e tratta i rigori come una moneta."
+    "how_7": "Poi giochiamo 20.000 volte le partite che mancano: i gol sono estratti a caso secondo la forza delle due squadre, un pareggio a eliminazione diretta è testa o croce (i rigori)."
   },
   "pizza": {
     "median": "mediana",
