@@ -5,6 +5,7 @@ actually ask during the tournament: who is going to win, how each team plays, an
 really standing out once you account for the minutes they played and the opponents they faced.
 It is updated after every matchday.
 
+**[Open the site](https://lorenzotriolo.github.io/u17-world-cup-analytics/)** ·
 **[Read the paper (PDF)](U17_World_Cup_2026_paper.pdf)** · [What the site shows](#what-the-site-shows) ·
 [Highlights](#highlights-after-the-quarter-finals) · [How it works](#how-it-works) · [Run it](#run-it)
 
@@ -87,7 +88,9 @@ The match data come from FotMob (line-ups and match statistics), SofaScore (shot
 Transfermarkt (senior FIFA ranking, U-17 history) and the official FIFA squad list (clubs, heights). Data
 collection and the database itself are not part of this repository: the models expect a DuckDB file at
 `data/u17.duckdb` with the tables described in [`src/u17/db.py`](src/u17/db.py). `data/` and `site/data/` are
-git-ignored.
+git-ignored on this branch; the [live site](https://lorenzotriolo.github.io/u17-world-cup-analytics/) is served
+from the `gh-pages` branch, which holds the site with the numbers it shows (model outputs and per-player and
+per-team aggregates, no raw source data).
 
 Not affiliated with FIFA, FotMob, SofaScore or Transfermarkt. Their names and data belong to them.
 
