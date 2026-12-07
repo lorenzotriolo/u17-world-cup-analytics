@@ -36,12 +36,13 @@ def tex(name: str) -> str:
 
 
 def title_odds(con, n=8):
+    """Up to n teams still able to win the title (eliminated teams are left out)."""
     rows = con.execute("""
         with now as (select team_id, p_win from sim_odds where checkpoint = 'today'),
              pre as (select team_id, p_win from sim_odds where checkpoint = 'pre')
         select replace(t.name, ' U17', ''), 100 * coalesce(pre.p_win, 0), 100 * now.p_win
         from now join teams t using (team_id) left join pre using (team_id)
-        order by now.p_win desc limit ?""", [n]).fetchall()
+        where now.p_win > 0 order by now.p_win desc limit ?""", [n]).fetchall()
     return [dict(team=t, pre=round(a, 1), now=round(b, 1)) for t, a, b in reversed(rows)]  # top team drawn last = on top
 
 
@@ -76,12 +77,34 @@ def radar_labels(con, n=N_LABELS):
     rows = con.execute("""
         select p.name, g.obscurity, pp.score_mean from hidden_gems g join player_performance pp using (player_id)
         join players p using (player_id) where g.gem order by pp.score_mean desc limit ?""", [n]).fetchall()
-    out = []
-    for nm, r, s in rows:  # label on the right; on the left if it would sit on a label already placed
-        clash = any(abs(o["radar"] - r) < 0.12 and abs(o["score"] - s) < 0.12 and o["anchor"] == "west" for o in out)
-        out.append(dict(radar=round(r, 3), score=round(s, 3), label=tex(nm.split()[-1]),
-                        anchor="east" if clash else "west"))
+    out, boxes = [], []
+    for nm, r, s in rows:  # first side where the label overlaps no label already placed
+        label = tex(nm.split()[-1])
+        options = [(a, label_box(a, r, s, label)) for a in ANCHORS]
+        anchor, box = next(((a, b) for a, b in options if not any(overlap(b, o) for o in boxes)), options[0])
+        boxes.append(box)
+        out.append(dict(radar=round(r, 3), score=round(s, 3), label=label, anchor=anchor))
     return out
+
+
+# label size in axis units of the hidden-gems map (0..1 wide over ~12.8 cm, -1.3..1.8 high over ~7.5 cm)
+CHAR_W, LABEL_H, GAP = 0.0125, 0.12, 0.006
+ANCHORS = ("west", "east", "north west", "south west", "north east", "south east")
+
+
+def label_box(anchor: str, x: float, y: float, label: str) -> tuple[float, float, float, float]:
+    """(x0, x1, y0, y1) covered by a TikZ node with this anchor at (x, y)."""
+    w = CHAR_W * len(label) + 2 * GAP
+    x0 = x + GAP if "west" in anchor else x - GAP - w
+    if anchor in ("west", "east"):
+        y0 = y - LABEL_H / 2
+    else:
+        y0 = y - LABEL_H if anchor.startswith("north") else y
+    return (x0, x0 + w, y0, y0 + LABEL_H)
+
+
+def overlap(a, b) -> bool:
+    return a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3]
 
 
 def radar_nodes(labels) -> str:

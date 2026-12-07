@@ -6,7 +6,7 @@ really standing out once you account for the minutes they played and the opponen
 It is updated after every matchday.
 
 **[Read the paper (PDF)](U17_World_Cup_2026_paper.pdf)** · [What the site shows](#what-the-site-shows) ·
-[Highlights](#highlights-after-the-round-of-16) · [How it works](#how-it-works) · [Run it](#run-it)
+[Highlights](#highlights-after-the-quarter-finals) · [How it works](#how-it-works) · [Run it](#run-it)
 
 ![Title odds from 20,000 simulated tournaments](docs/img/simulation.jpg)
 
@@ -29,14 +29,16 @@ explains it in plain language.
 
 ![Teams on the map of playing styles](docs/img/styles.jpg)
 
-## Highlights after the round of 16
+## Highlights after the quarter-finals
 
-- **Spain** went from 12.7% to 31.6% title probability; Brazil from 9.7% to 20.0%. Mali, Argentina and Japan
-  reached the quarter-finals about 1.5 rounds further than expected.
-- The **highest-rated player** is Issa Chole, a Tanzanian central midfielder born in 2010 (score 1.57, 90%
-  interval 1.00 to 2.17).
-- **29 hidden gems**, 16 of them from African teams; the best five are all central midfielders.
-- The teams still alive keep the ball more (56% against 48%) and shoot more (20 against 13 shots per match).
+- The semi-finals are **France–Italy** and **Spain–Senegal**. Spain is the favourite: its title probability went
+  from 13.0% before kick-off to 39.4%, ahead of France (25.0%), Italy (21.8%) and Senegal (13.8%).
+- Senegal and Italy are the biggest surprises, about two rounds further than expected; three of the four quarter-finals
+  ended on penalties.
+- The **highest-rated player** is Issa Chole, a Tanzanian central midfielder born in 2010 (score 1.56, 90%
+  interval 1.03 to 2.12).
+- **30 hidden gems**, 16 of them from African teams; four of the best five are central midfielders.
+- The four semi-finalists keep the ball more (55% against 49%) and shoot more (18 against 14 shots per match).
 - 79% of the players were born in 2009, the first eligible year, but once selected the younger ones score almost
   as well.
 
