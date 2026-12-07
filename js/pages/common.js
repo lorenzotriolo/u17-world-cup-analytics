@@ -1,0 +1,63 @@
+// Pieces used by several pages.
+import { t } from "../i18n/index.js";
+import { dataTable, esc, flag, gTitle, num, pct, signed } from "../ui.js";
+import { pizza } from "../charts.js";
+
+export function playerCard(p, teams) {
+  const tm = teams.get(p.team_id) || {};
+  const club = p.club ? `${flag(p.club_country)} ${esc(p.club)}` : "";
+  return `<a class="pcard${p.gem ? " gem" : ""}" href="giocatori.html?p=${encodeURIComponent(p.player_id)}">
+    <div class="top">${flag(tm.code, "lg")}<div><div class="nm">${esc(p.name)}</div>
+      <div class="meta">${esc(tm.nm ?? "")}, ${esc(t(`role.${p.role}`))}${p.birth_year ? `, ${p.birth_year}` : ""}</div></div></div>
+    <div class="big">${signed(p.score, 2)}<small>${esc(t("common.score"))}</small></div>
+    <div class="meta">${esc(t("common.p_top20"))} ${pct(p.p_top20)}, ${num(p.minutes)} ${esc(t("common.minutes").toLowerCase())}</div>
+    ${club ? `<div class="meta">${club}</div>` : ""}
+    ${p.gem ? `<span class="gemtag">${esc(t("gems.gem_label"))}</span>` : ""}
+  </a>`;
+}
+
+// ---------- pizza plots ----------
+const SHARE = new Set(["accurate_passes", "aerials_won", "dribbles_succeeded", "save_rate", "long_ball_share", "territory", "box_shot_share"]);
+
+/** Format a pizza value for its metric. */
+export function pizzaValue(key, v) {
+  if (v == null) return "–";
+  if (key === "shot_stopping") return `${signed(100 * v, 0)}%`;  // goals prevented: +20% = 4 conceded where 5 were expected
+  if (SHARE.has(key)) return pct(v);
+  if (key === "possession") return `${num(v, 0)}%`;
+  if (key === "attack" || key === "defense") return signed(v, 2);
+  return num(v, Math.abs(v) < 1 ? 2 : 1);
+}
+
+export function pizzaLabel(key) {
+  if (key === "attack" || key === "defense") return t(`pizza.strength_${key}`);
+  return gTitle(`metric.${key}`, null) ?? gTitle(`feature.${key}`, key);
+}
+
+/** Rows from model.playerPercentiles/teamPercentiles -> chart slices. */
+export function toSlices(rows) {
+  return rows.map((r) => {
+    const label = pizzaLabel(r.key), value = pizzaValue(r.key, r.value), p = Math.round(r.pct);
+    return { key: r.key, group: r.group, pct: r.pct, label, value, tip: t("pizza.tip", { label: esc(label), value: esc(value), pct: p }) };
+  });
+}
+
+/** Pizza chart options with translated legend and accessible summary. */
+export function pizzaOpts(slices, name, kind, extra = {}) {
+  const groups = kind === "team" ? [t("pizza.g_attack"), t("pizza.g_poss"), t("pizza.g_defence")]
+    : [t("pizza.g_attack"), t("pizza.g_build"), t("pizza.g_defence")];
+  const list = slices.map((s) => `${s.label} ${Math.round(s.pct)}`).join(", ");
+  return { groups, median: t("pizza.median"), aria: t("pizza.aria", { name, list }), ...extra };
+}
+
+/** "Show the numbers" table under a pizza. */
+export function pizzaTable(slices, compare = null) {
+  const cmp = new Map((compare?.slices || []).map((s) => [s.key, s]));
+  const head = [{ label: t("giocatori.metric"), align: "l" }, { label: t("pizza.col_value") }, { label: t("pizza.col_pct"), g: "index.percentile" }];
+  if (compare) head.push({ label: `${compare.name}: ${t("pizza.col_pct")}` });
+  return dataTable(head, slices.map((s) => {
+    const row = [esc(s.label), esc(s.value), num(s.pct, 0)];
+    if (compare) row.push(cmp.has(s.key) ? num(cmp.get(s.key).pct, 0) : "–");
+    return row;
+  }));
+}
