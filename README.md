@@ -114,3 +114,7 @@ docs/img/       screenshots
   $env:UV_PROJECT_ENVIRONMENT = "$HOME\.venvs\u17-world-cup-analytics"
   uv sync
   ```
+
+## Licence
+
+Code under the [MIT licence](LICENSE). The vendored libraries in `site/vendor/` keep their own licences.

@@ -3,6 +3,7 @@ name = "u17"
 version = "0.1.0"
 description = "U17 World Cup Qatar 2026: Bayesian team and player models, tournament simulation and a static scouting site"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Lorenzo Triolo" }
 ]
