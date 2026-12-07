@@ -14,7 +14,8 @@ export const T = /*T*/{
     "sections": "Secciones",
     "skip": "Ir al contenido",
     "foot_about": "Proyecto independiente de análisis de datos, sin vínculo con la FIFA.",
-    "foot_method": "Metodología y limitaciones"
+    "foot_method": "Metodología y limitaciones",
+    "foot_author": "Un proyecto de Lorenzo Triolo"
   },
   "nav": {
     "home": "Inicio",
@@ -276,20 +277,6 @@ export const T = /*T*/{
   "metodo": {
     "h1": "Cómo se hacen estos números",
     "dek": "De dónde vienen los datos, cómo se construyen las estimaciones y dónde pueden fallar. Sin fórmulas.",
-    "sources": "Las fuentes",
-    "col_source": "Fuente",
-    "col_use": "Qué nos da",
-    "col_cov": "Cobertura",
-    "col_state": "Estado",
-    "fotmob": "Alineaciones, resultados, estadísticas de cada jugador",
-    "sofascore": "Fechas de nacimiento, seguidores, mapas de tiro",
-    "transfermarkt": "Valores de mercado y clubes",
-    "fifa": "Lista oficial de las plantillas: clubes, estaturas, entrenadores",
-    "state_ok": "activa",
-    "state_blocked": "nos pidió parar: ya no la usamos",
-    "state_manual": "archivo guardado a mano",
-    "cov_matches": "{n} partidos",
-    "cov_players": "{n} jugadores",
     "how": "Cómo razonamos",
     "how_1": "Contamos las acciones de cada jugador cada 90 minutos y las comparamos con las de los demás del mismo rol.",
     "how_2": "Quien ha jugado poco se acerca a la media de su rol: un buen debut no basta para ser el primero.",
@@ -299,8 +286,8 @@ export const T = /*T*/{
     "limits": "Los límites",
     "lim_1": "Cada selección ha jugado de 3 a 7 partidos: es poco, las estimaciones cambian en cada jornada.",
     "lim_2": "Los goles esperados (xG) salen de nuestro propio modelo sobre los mapas de tiros de SofaScore (distancia, ángulo, cabeza o pie, tipo de jugada); no tenemos datos de posición de porteros y defensas.",
-    "lim_3": "Transfermarkt nos pidió parar y lo hicimos: los valores de mercado son parciales, así que los mostramos solo como información y fuera de todo índice.",
-    "lim_4": "Los datos se recogen despacio, para estudio personal; aquí solo hay números derivados, no los datos en bruto.",
+    "lim_3": "Proyecto personal y de estudio, sin relación con la FIFA ni con las fuentes de datos: aquí solo hay números derivados.",
+    "lim_4": "La simulación no sabe de lesiones, sanciones ni rotaciones, y trata los penaltis como una moneda.",
     "glossary": "El glosario",
     "glossary_note": "Todas las fichas que se abren al pasar sobre el signo i.",
     "g_concept": "Conceptos básicos",
@@ -313,8 +300,7 @@ export const T = /*T*/{
     "g_example": "Un ejemplo",
     "g_limit": "Atención",
     "how_6": "Para la simulación estimamos la fuerza de cada selección con un modelo bayesiano: parte de los resultados de las selecciones Sub-17 en los dos años anteriores al torneo, del ranking de la selección absoluta, de la historia en los Mundiales Sub-17 y del nivel de los clubes, y la estimación se actualiza tras cada jornada y cada ronda.",
-    "how_7": "Luego jugamos 20.000 veces los partidos que faltan: los goles se sortean según la fuerza de las dos selecciones y un empate en una eliminatoria es cara o cruz (los penaltis).",
-    "lim_5": "La simulación no sabe de lesiones, sanciones ni rotaciones, y trata los penaltis como una moneda."
+    "how_7": "Luego jugamos 20.000 veces los partidos que faltan: los goles se sortean según la fuerza de las dos selecciones y un empate en una eliminatoria es cara o cruz (los penaltis)."
   },
   "pizza": {
     "median": "mediana",

@@ -85,7 +85,7 @@ title = "Índice Fuera del radar"
 what = "Cuán poco conocido es un jugador: selección con poca historia, club pequeño, poca visibilidad en los medios."
 read = "De 0 (muy conocido) a 1 (casi desconocido)."
 example = "Un chico de una selección debutante que juega en un club local está muy fuera del radar."
-limit = "La visibilidad en los medios se basa en los seguidores de SofaScore, una app mucho más usada en unos países que en otros: los jugadores de esos países parecen menos fuera del radar de lo que realmente están."
+limit = "Es una medida aproximada: la visibilidad de un jugador depende también de cuánto se sigue el fútbol juvenil en su país."
 
 [index.gem]
 title = "Joya oculta"
@@ -110,10 +110,10 @@ limit = "Dentro de un mismo país no distingue un club grande de uno menor, salv
 
 [component.media]
 title = "Poca visibilidad"
-what = "Cuánto se habla de él: seguidores en SofaScore."
+what = "Cuánto se sigue y se habla del jugador fuera del campo."
 read = "Alto = pocos lo siguen."
 example = "Uno de los jugadores menos seguidos del torneo tiene un valor cercano a 1."
-limit = "Los seguidores dependen también de lo popular que sea la app en su país."
+limit = "Es una medida aproximada de lo conocido que es, no de su valor."
 
 # ---------- métricas (estadísticas por rol) ----------
 

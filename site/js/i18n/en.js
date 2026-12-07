@@ -14,7 +14,8 @@ export const T = /*T*/{
     "sections": "Sections",
     "skip": "Skip to content",
     "foot_about": "An independent data analysis project, not affiliated with FIFA.",
-    "foot_method": "Methodology and limitations"
+    "foot_method": "Methodology and limitations",
+    "foot_author": "A project by Lorenzo Triolo"
   },
   "nav": {
     "home": "Home",
@@ -276,20 +277,6 @@ export const T = /*T*/{
   "metodo": {
     "h1": "How these numbers are made",
     "dek": "Where the data comes from, how the estimates are built and where they can be wrong. No formulas.",
-    "sources": "The sources",
-    "col_source": "Source",
-    "col_use": "What it gives us",
-    "col_cov": "Coverage",
-    "col_state": "Status",
-    "fotmob": "Line-ups, results, every player's statistics",
-    "sofascore": "Dates of birth, followers, shot maps",
-    "transfermarkt": "Market values and clubs",
-    "fifa": "Official squad list: clubs, heights, coaches",
-    "state_ok": "active",
-    "state_blocked": "asked us to stop: we no longer use it",
-    "state_manual": "file saved by hand",
-    "cov_matches": "{n} matches",
-    "cov_players": "{n} players",
     "how": "How we reason",
     "how_1": "We count each player's actions per 90 minutes and compare them with the others in the same role.",
     "how_2": "Players with few minutes are pulled towards the role average: a good debut is not enough to be top.",
@@ -299,8 +286,8 @@ export const T = /*T*/{
     "limits": "The limits",
     "lim_1": "Each team played 3 to 7 matches: that is little, and the estimates change every matchday.",
     "lim_2": "Expected goals (xG) come from our own model on SofaScore shot maps (distance, angle, head or foot, type of play); we have no position data for keepers and defenders.",
-    "lim_3": "Transfermarkt asked us to stop and we did: market values are partial, so we show them for information only and keep them out of every index.",
-    "lim_4": "The data is collected slowly, for personal study; only derived numbers are here, not the raw data.",
+    "lim_3": "A personal study project, not affiliated with FIFA or the data sources: only derived numbers are shown here.",
+    "lim_4": "The simulation knows nothing of injuries, suspensions and rotation, and treats penalties as a coin.",
     "glossary": "The glossary",
     "glossary_note": "All the cards that open when you hover the i sign.",
     "g_concept": "Basic concepts",
@@ -313,8 +300,7 @@ export const T = /*T*/{
     "g_example": "An example",
     "g_limit": "Watch out",
     "how_6": "For the simulation we estimate each team's strength with a Bayesian model: it starts from the U17 national teams' results in the two years before the tournament, the senior team's ranking, the U17 World Cup history and the level of the clubs, and the estimate is updated after every matchday and every round.",
-    "how_7": "Then we play the remaining matches 20,000 times: goals are drawn at random according to the two teams' strength, and a knockout draw is a coin toss (penalties).",
-    "lim_5": "The simulation knows nothing of injuries, suspensions and rotation, and treats penalties as a coin."
+    "how_7": "Then we play the remaining matches 20,000 times: goals are drawn at random according to the two teams' strength, and a knockout draw is a coin toss (penalties)."
   },
   "pizza": {
     "median": "median",

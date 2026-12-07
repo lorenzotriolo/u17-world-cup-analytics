@@ -124,3 +124,28 @@ def test_one_minutes_floor_for_rankings():
     hits = [f"{f.name}:{n}" for f in JS for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
             if re.search(r"minutes >= 180|const MIN = 180|m: 180\b", line)]
     assert not hits, hits
+
+
+def test_public_site_does_not_show_source_status_or_follower_details():
+    """The live site keeps the sources in the footer but no per-source status table, no mention of a source asking us
+    to stop, and no detail on how media visibility is measured (user's decision, Dec 2026)."""
+    metodo = Path("site/js/pages/metodo.js").read_text(encoding="utf-8")
+    assert "metodo.sources" not in metodo and "per_source_coverage" not in metodo
+    assert "component.media" in metodo  # left out of the glossary list on purpose
+    for lang in LANGS:
+        keys = flat(strings(lang))
+        assert not [k for k in keys if k.startswith(("metodo.state_", "metodo.cov_", "metodo.col_"))], lang
+        assert not {"metodo.sources", "metodo.lim_5", "metodo.fotmob", "metodo.sofascore", "metodo.transfermarkt"} & set(keys)
+        text = " ".join(keys.values()).lower()
+        assert "transfermarkt" not in text and "follower" not in text, lang
+        g = Path(f"config/glossary_{lang}.toml").read_text("utf-8").lower()
+        assert "follower" not in g and "sofascore" not in g, lang
+
+
+def test_footer_credits_the_author_with_profile_links():
+    shell = Path("site/js/shell.js").read_text(encoding="utf-8")
+    assert "site.foot_author" in shell and "https://github.com/lorenzotriolo" in shell
+    assert "https://www.linkedin.com/in/lorenzo-triolo-415b7a265/" in shell
+    assert 'rel="noopener"' in shell
+    for lang in LANGS:
+        assert "Lorenzo Triolo" in flat(strings(lang))["site.foot_author"], lang

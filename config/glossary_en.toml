@@ -85,7 +85,7 @@ title = "Under-the-radar index"
 what = "How little known a player is: a national team with little history, a small club, little media visibility."
 read = "From 0 (very well known) to 1 (almost unknown)."
 example = "A player from a debutant national team who plays for a local club is well under the radar."
-limit = "Media visibility is based on SofaScore followers, an app far more popular in some countries than in others: players from those countries look less under the radar than they really are."
+limit = "It is a rough measure: a player's visibility also depends on how closely youth football is followed in his country."
 
 [index.gem]
 title = "Hidden gem"
@@ -110,10 +110,10 @@ limit = "Within one country it cannot tell a top club from a minor one, unless i
 
 [component.media]
 title = "Little visibility"
-what = "How much people talk about them: SofaScore followers."
+what = "How much the player is followed and talked about off the pitch."
 read = "High = few people follow them."
 example = "One of the least followed players in the tournament has a value close to 1."
-limit = "Followers also depend on how popular the app is in their country."
+limit = "A rough measure of how well known a player is, not of how good he is."
 
 # ---------- metrics (statistics by role) ----------
 
