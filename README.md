@@ -7,7 +7,7 @@ It is updated after every matchday.
 
 **[Open the site](https://lorenzotriolo.github.io/u17-world-cup-analytics/)** ·
 **[Read the paper (PDF)](U17_World_Cup_2026_paper.pdf)** · [What the site shows](#what-the-site-shows) ·
-[Highlights](#highlights-after-the-quarter-finals) · [How it works](#how-it-works) · [Run it](#run-it)
+[Highlights](#highlights-after-the-semi-finals) · [How it works](#how-it-works) · [Run it](#run-it)
 
 ![Title odds from 20,000 simulated tournaments](docs/img/simulation.jpg)
 
@@ -30,16 +30,16 @@ explains it in plain language.
 
 ![Teams on the map of playing styles](docs/img/styles.jpg)
 
-## Highlights after the quarter-finals
+## Highlights after the semi-finals
 
-- The semi-finals are **France–Italy** and **Spain–Senegal**. Spain is the favourite: its title probability went
-  from 13.0% before kick-off to 39.4%, ahead of France (25.0%), Italy (21.8%) and Senegal (13.8%).
-- Senegal and Italy are the biggest surprises, about two rounds further than expected; three of the four quarter-finals
-  ended on penalties.
-- The **highest-rated player** is Issa Chole, a Tanzanian central midfielder born in 2010 (score 1.56, 90%
-  interval 1.03 to 2.12).
-- **30 hidden gems**, 16 of them from African teams; four of the best five are central midfielders.
-- The four semi-finalists keep the ball more (55% against 49%) and shoot more (18 against 14 shots per match).
+- The final on 13 December is **Spain–Italy**. Spain beat Senegal on penalties, Italy beat France 3–0. The model
+  gives Spain 59% and Italy 41%, from 13.0% and 5.9% before kick-off.
+- Italy is the biggest surprise of the tournament, almost three rounds further than expected; Senegal and Spain
+  follow, about two rounds further.
+- The **highest-rated player** is Issa Chole, a Tanzanian central midfielder born in 2010 (score 1.51, 90%
+  interval 0.95 to 2.00).
+- **29 hidden gems**, 16 of them from African teams; four of the best five are central midfielders.
+- The two finalists keep the ball more (54% against 49%) and shoot more (18 against 14 shots per match).
 - 79% of the players were born in 2009, the first eligible year, but once selected the younger ones score almost
   as well.
 

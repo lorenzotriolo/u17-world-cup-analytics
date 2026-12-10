@@ -77,19 +77,25 @@ def radar_labels(con, n=N_LABELS):
     rows = con.execute("""
         select p.name, g.obscurity, pp.score_mean from hidden_gems g join player_performance pp using (player_id)
         join players p using (player_id) where g.gem order by pp.score_mean desc limit ?""", [n]).fetchall()
-    out, boxes = [], []
-    for nm, r, s in rows:  # first side where the label overlaps no label already placed
-        label = tex(nm.split()[-1])
-        options = [(a, label_box(a, r, s, label)) for a in ANCHORS]
-        anchor, box = next(((a, b) for a, b in options if not any(overlap(b, o) for o in boxes)), options[0])
-        boxes.append(box)
-        out.append(dict(radar=round(r, 3), score=round(s, 3), label=label, anchor=anchor))
-    return out
+    return place_labels([(tex(nm.split()[-1]), r, s) for nm, r, s in rows])
 
 
-# label size in axis units of the hidden-gems map (0..1 wide over ~12.8 cm, -1.3..1.8 high over ~7.5 cm)
-CHAR_W, LABEL_H, GAP = 0.0125, 0.12, 0.006
+# label size in axis units of the hidden-gems map, measured on the compiled PDF (scriptsize labels)
+CHAR_W, LABEL_H, GAP = 0.0155, 0.17, 0.006
 ANCHORS = ("west", "east", "north west", "south west", "north east", "south east")
+# when every side of a crowded point is taken, the label moves up or down by whole label heights (with a leader line)
+SHIFTS = tuple((a, k * LABEL_H) for k in (1, -1, 2, -2) for a in ("west", "east"))
+
+
+def place_labels(points) -> list[dict]:
+    """Labels for (label, x, y) points in order: the first position whose box overlaps no label already placed."""
+    out, boxes = [], []
+    for label, r, s in points:
+        options = [(a, dy, label_box(a, r, s + dy, label)) for a, dy in tuple((a, 0.0) for a in ANCHORS) + SHIFTS]
+        anchor, dy, box = next((o for o in options if not any(overlap(o[2], b) for b in boxes)), options[0])
+        boxes.append(box)
+        out.append(dict(radar=round(r, 3), score=round(s, 3), label=label, anchor=anchor, dy=round(dy, 3)))
+    return out
 
 
 def label_box(anchor: str, x: float, y: float, label: str) -> tuple[float, float, float, float]:
@@ -109,8 +115,13 @@ def overlap(a, b) -> bool:
 
 def radar_nodes(labels) -> str:
     """TikZ nodes for the labelled gems, \\input inside the axis of the report's hidden-gems map."""
-    return "".join(f"\\node[gemlabel, anchor={d['anchor']}] at (axis cs:{d['radar']},{d['score']}) {{{d['label']}}};\n"
-                   for d in labels)
+    out = []
+    for d in labels:
+        x, y, ly = d["radar"], d["score"], round(d["score"] + d.get("dy", 0), 3)
+        if ly != y:
+            out.append(f"\\draw[black!35] (axis cs:{x},{y}) -- (axis cs:{x},{ly});\n")
+        out.append(f"\\node[gemlabel, anchor={d['anchor']}] at (axis cs:{x},{ly}) {{{d['label']}}};\n")
+    return "".join(out)
 
 
 def write(name, rows, sep=","):
