@@ -1,13 +1,13 @@
 # U17 World Cup Qatar 2026: who wins, how they play, who stands out
 
 Bayesian models and a scouting website for the FIFA U-17 World Cup 2026. The site answers the questions people
-actually ask during the tournament: who is going to win, how each team plays, and which young players are
-really standing out once you account for the minutes they played and the opponents they faced.
-It is updated after every matchday.
+asked during the tournament: who was going to win, how each team plays, and which young players really stood
+out once you account for the minutes they played and the opponents they faced. It was updated after every
+matchday; the tournament is over and **Italy are the champions**.
 
 **[Open the site](https://lorenzotriolo.github.io/u17-world-cup-analytics/)** ·
 **[Read the paper (PDF)](U17_World_Cup_2026_paper.pdf)** · [What the site shows](#what-the-site-shows) ·
-[Highlights](#highlights-after-the-semi-finals) · [How it works](#how-it-works) · [Run it](#run-it)
+[Highlights](#highlights-after-the-final) · [How it works](#how-it-works) · [Run it](#run-it)
 
 ![Title odds from 20,000 simulated tournaments](docs/img/simulation.jpg)
 
@@ -18,10 +18,11 @@ explains it in plain language.
 
 | Page | What you get |
 |---|---|
-| **Simulation** | The rest of the tournament played 20,000 times. Title odds for every team, the most likely bracket, and how the odds moved after each round. You can also play the bracket yourself. |
+| **Home** | The champion and the podium, the model's team of the tournament on a pitch, and how the pre-tournament odds compare with what happened. |
+| **Simulation** | The odds before kick-off, how they moved after each round, and which teams went further than expected. You can also replay the bracket yourself. |
 | **Groups and bracket** | Standings, results and the knockout path. |
 | **Teams** | Attack and defence strength with their uncertainty, playing style, squad and clubs. |
-| **Players** | A score per role with a 90% interval and the chance of being in the top 20% of the role. Every statistic is corrected for minutes and opponents. Each player page lists the five players with the most similar profile. |
+| **Players** | A score per role with a 90% interval and the chance of being in the top 20% of the role. Every statistic is corrected for minutes and opponents. Each player page lists the five players with the most similar profile, and a ranking per role shows the best of each. |
 | **Hidden gems** | Players who perform like the best but come from small national teams, little-known clubs, or have almost no media visibility. |
 | **Young talents** | The relative age effect (players born early in the age band are over-represented) and the youngest players who already rank highly. |
 | **Where they play** | The clubs and leagues behind each squad. |
@@ -30,16 +31,18 @@ explains it in plain language.
 
 ![Teams on the map of playing styles](docs/img/styles.jpg)
 
-## Highlights after the semi-finals
+## Highlights after the final
 
-- The final on 13 December is **Spain–Italy**. Spain beat Senegal on penalties, Italy beat France 3–0. The model
-  gives Spain 59% and Italy 41%, from 13.0% and 5.9% before kick-off.
-- Italy is the biggest surprise of the tournament, almost three rounds further than expected; Senegal and Spain
-  follow, about two rounds further.
+- **Italy won the tournament**, beating Spain 3–1 in the final on 13 December; Senegal beat France 1–0 for third
+  place. Italy was the fifth favourite before kick-off (5.9%) and had 41% before the final, against Spain's 59%.
+- Italy is the biggest surprise of the tournament, almost four rounds further than expected; Senegal and Spain
+  follow, about two rounds further. In the final team model Italy ranks third for strength, behind Brazil and Spain.
 - The **highest-rated player** is Issa Chole, a Tanzanian central midfielder born in 2010 (score 1.51, 90%
-  interval 0.95 to 2.00).
-- **29 hidden gems**, 16 of them from African teams; four of the best five are central midfielders.
-- The two finalists keep the ball more (54% against 49%) and shoot more (18 against 14 shots per match).
+  interval 0.99 to 2.08). The top scorer was Senegal's Sega Mbodji with 8 goals.
+- The model's **team of the tournament** (4-3-3): Galliera; Pesquer, Coulibaly, Fori, Sacko; Chole, Kutleshi,
+  Diawara; Driessen, Trujillano, Chaldezos. A statistical pick, not an official award.
+- **27 hidden gems**, 15 of them from African teams; the best five are all central midfielders.
+- The four semi-finalists keep the ball more (53% against 49%) and shoot more (17 against 14 shots per match).
 - 79% of the players were born in 2009, the first eligible year, but once selected the younger ones score almost
   as well.
 

@@ -111,8 +111,8 @@ def test_pizza_legend_escapes_names():
 
 
 def test_pages_use_the_shared_winner_rule():
-    """A level match with no shoot-out stored has no winner; only model.winner() knows that."""
-    hits = [f"{f.name}:{n}" for f in JS if f.name != "model.js"
+    """A level match with no shoot-out stored has no winner; only outcome.winner() (re-exported by model.js) knows that."""
+    hits = [f"{f.name}:{n}" for f in JS if f.name != "outcome.js"
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1) if "pens_home >" in line]
     assert not hits, hits
 

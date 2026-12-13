@@ -35,14 +35,23 @@ def tex(name: str) -> str:
     return s
 
 
+def last_forecast(con) -> str:
+    """'today' while the title is open; once it is decided, the last checkpoint that still had a contest."""
+    if con.execute("select count(*) from sim_odds where checkpoint = 'today' and p_win > 0").fetchall()[0][0] > 1:
+        return "today"
+    rows = con.execute("""select checkpoint from sim_race group by checkpoint having count(*) filter (where p_win > 0) > 1
+                          order by max(cutoff_utc) desc limit 1""").fetchall()
+    return rows[0][0] if rows else "today"
+
+
 def title_odds(con, n=8):
-    """Up to n teams still able to win the title (eliminated teams are left out)."""
+    """Up to n teams still able to win the title at the last real forecast (eliminated teams are left out)."""
     rows = con.execute("""
-        with now as (select team_id, p_win from sim_odds where checkpoint = 'today'),
+        with now as (select team_id, p_win from sim_odds where checkpoint = ?),
              pre as (select team_id, p_win from sim_odds where checkpoint = 'pre')
         select replace(t.name, ' U17', ''), 100 * coalesce(pre.p_win, 0), 100 * now.p_win
         from now join teams t using (team_id) left join pre using (team_id)
-        where now.p_win > 0 order by now.p_win desc limit ?""", [n]).fetchall()
+        where now.p_win > 0 order by now.p_win desc limit ?""", [last_forecast(con), n]).fetchall()
     return [dict(team=t, pre=round(a, 1), now=round(b, 1)) for t, a, b in reversed(rows)]  # top team drawn last = on top
 
 

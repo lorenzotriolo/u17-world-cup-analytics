@@ -3,6 +3,7 @@ import { load, optional } from "../data.js";
 import { locale, t } from "../i18n/index.js";
 import { block, countryName, esc, flag, gTitle, gi, num, signed, stats, table, teamLabel } from "../ui.js";
 import { RANK_MIN_MINUTES, ROLE_ORDER, familyNames, playerIndex, teamIndex, teamPercentiles, teamStatus, winner } from "../model.js";
+import { placeOf, podium } from "../outcome.js";
 import { mount, pizza, rankedBars } from "../charts.js";
 import { pizzaOpts, pizzaTable, playerCard, toSlices } from "./common.js";
 
@@ -25,7 +26,9 @@ page("squadra", async (root) => {
   const str = d.team_strength.find((s) => s.team_id === tm.team_id);
 
   // ---- header + key facts
-  const chip = `<span class="chip${st?.alive ? "" : " out"}">${esc(st?.alive ? t("common.alive") : t("common.out"))}</span>`;
+  const place = placeOf(podium(d.matches), tm.team_id);  // after the final: champion, 2nd, 3rd, 4th
+  const chipTxt = place ? t(`common.place_${place}`) : st?.alive ? t("common.alive") : t("common.out");
+  const chip = `<span class="chip${st?.alive || place === 1 ? "" : " out"}">${esc(chipTxt)}</span>`;
   const head = `<header class="head wrap"><div class="tc-head">${flag(code, "xl")}<div>
     <h1>${esc(tm.nm)}${chip}</h1><p class="dek">${esc(tm.confederation ?? "")}</p></div></div></header>`;
   const facts = stats([
@@ -34,7 +37,7 @@ page("squadra", async (root) => {
     [`${num(tm.avg_age, 1)}`, t("squadra.age")],
     [num(tm.avg_height, 1), `${t("squadra.height")} (${t("common.cm")})`],
     [`${tm.abroad ?? 0} / ${tm.n ?? "–"}`, t("squadra.abroad")],
-    [esc(t(`stage.${st?.reached ?? "group"}`)), t("squadra.reached")],
+    [esc(place ? t(`common.place_${place}`) : t(`stage.${st?.reached ?? "group"}`)), t("squadra.reached")],
     [rank ? t("squadra.rank_of", { r: rank, n: ranked.length }) : "–", t("squadra.strength"), "concept.strength"],
   ]);
 

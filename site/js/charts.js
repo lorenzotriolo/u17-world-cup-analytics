@@ -1,5 +1,6 @@
 // Chart kit on Observable Plot (global `Plot`, loaded as a classic script with d3).
 // Rules: ≤ 3 hues per chart, one axis, thin marks, tooltips on hover, redraw on resize, numbers in the page language.
+import { stackLabels } from "./layout.js";
 import { locale } from "./i18n/index.js";
 import { esc } from "./ui.js";
 
@@ -297,21 +298,19 @@ export function raceLines(series, xLabels, { fmt = (v) => `${Math.round(100 * v)
     const c = colors();
     const stroke = (s) => (s.tier === "ctx" ? c.context : s.tier === "hl" ? c.ink3 : [c.s1, c.s2, c.s3][s.tier]);
     const rows = series.flatMap((s) => s.points.map((p) => ({ ...p, label: s.label })));
-    const narrow = width < 560;
-    const H = narrow ? 340 : 380, mt = 20, mb = narrow ? 78 : 40, ymax = Math.max(0.05, ...rows.map((r) => r.y)) * 1.05;
+    const narrow = width < 560, tight = narrow || width / xLabels.length < 90;  // tight: tick labels would touch
+    const H = narrow ? 340 : 380, mt = 20, mb = tight ? 78 : 40, ymax = Math.max(0.05, ...rows.map((r) => r.y)) * 1.05;
     // direct labels at the line ends, pushed apart so they never overlap (computed in pixels, drawn in data units)
     const h = H - mt - mb, gap = narrow ? 13 : 15;
     const toPx = (v) => mt + h * (1 - v / ymax), toV = (px) => ymax * (1 - (px - mt) / h);
     const ends = series.filter((s) => s.tier !== "ctx" && s.points.length)
       .map((s) => ({ ...s.points[s.points.length - 1], s, label: s.label }))
       .sort((a, b) => b.y - a.y).map((e) => ({ ...e, py: toPx(e.y) }));
-    for (let i = 1; i < ends.length; i++) ends[i].py = Math.max(ends[i].py, ends[i - 1].py + gap);
-    const over = ends.length ? ends[ends.length - 1].py - (mt + h) : 0;
-    if (over > 0) for (let i = ends.length - 1; i >= 0; i--) ends[i].py = Math.min(ends[i].py - over, i < ends.length - 1 ? ends[i + 1].py - gap : Infinity);
+    stackLabels(ends.map((e) => e.py), gap, mt + h).forEach((py, i) => { ends[i].py = py; });
     const order = [...series].sort((a, b) => (b.tier === "ctx") - (a.tier === "ctx"));  // context first, underneath
     return P().plot(base(width, H, {
       marginTop: mt, marginLeft: narrow ? 64 : 44, marginRight: narrow ? 96 : 128, marginBottom: mb,
-      x: { domain: xLabels, label: null, tickRotate: narrow ? -45 : 0, padding: 0.1 },
+      x: { domain: xLabels, label: null, tickRotate: tight ? -45 : 0, padding: 0.1 },
       y: { label: null, grid: true, tickFormat: fmt, domain: [0, ymax] },
       marks: [
         ...order.map((s) => P().line(s.points, { x: "x", y: "y", stroke: stroke(s), strokeWidth: s.tier === "ctx" ? 1.2 : 2.2,

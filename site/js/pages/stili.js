@@ -69,7 +69,7 @@ page("stili", async (root) => {
     block(t("stili.families"), t("stili.families_note"), `<div class="grid">${famBars}</div>`) +
     block(t("stili.trends"), t("stili.trends_note"), `
       <h3>${esc(t("stili.stage"))}</h3>${legend(tStage.groups)}<div class="chart" id="t-stage"></div>
-      <h3>${esc(t("stili.advanced"))}</h3>${legend(tAdv.groups)}<div class="chart" id="t-adv"></div>
+      <h3>${esc(t(tAdv.rows.some((r) => r.group === t("stili.semifinalists")) ? "stili.advanced_over" : "stili.advanced"))}</h3>${legend(tAdv.groups)}<div class="chart" id="t-adv"></div>
       <h3>${esc(t("stili.confed"))}</h3><div class="tbl"><table class="t wide"><thead><tr><th class="l">${esc(t("stili.feature"))}</th>
         ${confs.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${confRows}</tbody></table></div>`, "concept.index100"));
 

@@ -96,7 +96,11 @@ export const T = /*T*/{
     "yellow_cards": "Gialli",
     "red_cards": "Rossi",
     "cards": "Cartellini",
-    "cards_cell": "{y} gialli, {r} rossi"
+    "cards_cell": "{y} gialli, {r} rossi",
+    "place_1": "Campione",
+    "place_2": "2º posto",
+    "place_3": "3º posto",
+    "place_4": "4º posto"
   },
   "home": {
     "h1": "Il futuro del calcio passa da Doha",
@@ -120,7 +124,20 @@ export const T = /*T*/{
     "s_style_h": "Ogni squadra ha il suo modo di giocare",
     "s_style_p": "C'è chi tiene palla, chi lancia lungo, chi aspetta e riparte. Una mappa mette vicine le squadre che giocano in modo simile.",
     "s_style_go": "Gli stili di gioco",
-    "s_style_cap": "In blu le {n} squadre ancora in corsa. Passa sopra un punto per il nome."
+    "s_style_cap": "In blu le {n} squadre ancora in corsa. Passa sopra un punto per il nome.",
+    "dek_over": "Al Mondiale U17 hanno giocato {players} ragazzi di {teams} nazionali. Qui trovi chi ha vinto, chi ha brillato, chi nessuno conosceva ancora, in quali campionati crescono e come giocava ogni squadra.",
+    "champ_h": "{c} campione del mondo U17",
+    "champ_final": "Ha battuto {o} {s} nella finale del {d}.",
+    "podium": "Classifica finale",
+    "wall_over": "In colore la campione, in grigio le altre {n} squadre.",
+    "stat_scorer": "capocannoniere, {g} gol",
+    "xi_h": "La squadra del torneo",
+    "xi_p": "Il migliore di ogni ruolo secondo il nostro punteggio, schierato in un 4-3-3, tra chi ha giocato almeno {m} minuti. È la scelta del modello, non un premio ufficiale.",
+    "xi_go": "La classifica per ruolo",
+    "xi_aria": "Squadra del torneo schierata in 4-3-3",
+    "xi_tip": "{n}, {team}, {role}: rendimento {s}",
+    "s_talent_h_over": "I ragazzi che hanno fatto la differenza",
+    "s_style_cap_over": "In blu le quattro semifinaliste. Passa sopra un punto per il nome."
   },
   "gironi": {
     "h1": "I gironi",
@@ -196,7 +213,10 @@ export const T = /*T*/{
     "metric": "Statistica",
     "tip_metric": "{m}: {v} ogni 90' (media del ruolo {avg})",
     "xg_note": "{g} gol con {x} xG da {s} tiri",
-    "first_n": "(primi {n})"
+    "first_n": "(primi {n})",
+    "roles_h": "I migliori per ruolo",
+    "roles_note": "I tre rendimenti più alti di ogni ruolo tra chi ha giocato almeno {m} minuti, con l'intervallo al 90%.",
+    "roles_ci": "Intervallo 90%"
   },
   "talenti": {
     "h1": "I talenti del torneo",
@@ -272,7 +292,10 @@ export const T = /*T*/{
     "eliminated": "Eliminate",
     "up": "più del solito",
     "down": "meno del solito",
-    "and": "e"
+    "and": "e",
+    "semifinalists": "Semifinaliste",
+    "others": "Le altre",
+    "advanced_over": "Le semifinaliste contro le altre"
   },
   "metodo": {
     "h1": "Come sono fatti questi numeri",
@@ -284,7 +307,7 @@ export const T = /*T*/{
     "how_4": "Per ogni stima diciamo anche quanto siamo sicuri, con una fascia: più è larga, meno ne sappiamo.",
     "how_5": "Non usiamo voti di siti esterni né giudizi soggettivi.",
     "limits": "I limiti",
-    "lim_1": "Ogni squadra ha giocato da 3 a 7 partite: è poco, le stime cambiano a ogni giornata.",
+    "lim_1": "Ogni squadra ha giocato da 3 a 8 partite: è poco, e le stime restano incerte.",
     "lim_2": "I gol attesi (xG) sono un nostro modello sulle mappe dei tiri SofaScore (distanza, angolo, testa o piede, tipo di azione); non abbiamo i dati di posizione di portieri e difensori.",
     "lim_3": "Progetto personale e di studio, non affiliato a FIFA né alle fonti dei dati: qui ci sono solo numeri derivati.",
     "lim_4": "La simulazione non sa di infortuni, squalifiche e turnover, e tratta i rigori come una moneta.",
@@ -322,7 +345,8 @@ export const T = /*T*/{
     "aria": "Pizza plot di {name}: {list}",
     "home_h": "Il migliore finora, spicchio per spicchio",
     "strength_attack": "Forza in attacco",
-    "strength_defense": "Forza in difesa"
+    "strength_defense": "Forza in difesa",
+    "home_h_over": "Il migliore del torneo, spicchio per spicchio"
   },
   "role_pl": {
     "GK": "portieri",
@@ -375,7 +399,17 @@ export const T = /*T*/{
     "home_h": "Chi vince? Le nostre probabilità",
     "home_p": "Giochiamo 20.000 volte il resto del torneo con un modello che impara da ogni risultato.",
     "home_go": "La simulazione",
-    "nodata": "La simulazione non è ancora stata calcolata: lancia uv run u17 simulate e poi uv run u17 export-site."
+    "nodata": "La simulazione non è ancora stata calcolata: lancia uv run u17 simulate e poi uv run u17 export-site.",
+    "h1_over": "Chi doveva vincere, e chi ha vinto",
+    "dek_over": "Durante il torneo abbiamo giocato 20.000 volte le partite che mancavano, con un modello che impara dai risultati. Ora che è finito restano le previsioni di partenza, come sono cambiate turno dopo turno e le squadre che le hanno smentite.",
+    "odds_h_over": "Le probabilità prima del via",
+    "odds_note_over": "La quota dei tornei simulati vinti da ogni squadra, con la stima di prima del calcio d'inizio. In rosso scuro {c}, che ha vinto davvero.",
+    "play_note_over": "Un torneo estratto a caso tra quelli simulati prima del via: se si rigiocasse da capo, chi lo vincerebbe?",
+    "race_note_over": "Come è cambiata la probabilità di vittoria dopo ogni giornata e ogni turno, fino alla finale. In colore le prime tre classificate, in grigio scuro le cinque che hanno avuto il picco più alto tra le altre.",
+    "surprise_note_over": "Il cerchio vuoto è dove ci aspettavamo che arrivasse prima del torneo, il punto pieno dove è arrivata davvero.",
+    "home_h_over": "Lo avevamo previsto?",
+    "home_p_over": "Prima del calcio d'inizio {c} aveva il {p} di vincere il titolo: {r} squadre partivano più favorite. In rosso scuro la squadra che ha vinto.",
+    "home_p_over_fav": "Prima del calcio d'inizio {c} era la favorita, con il {p} di vincere il titolo. In rosso scuro la squadra che ha vinto."
   },
   "gloss": {
     "aria": "Cos'è: {t}",

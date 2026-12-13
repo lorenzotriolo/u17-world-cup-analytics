@@ -31,3 +31,32 @@ def test_moved_label_gets_a_leader_line():
     assert moved
     tikz = md.radar_nodes(placed)
     assert tikz.count("\\draw") == len(moved)
+
+
+def _odds_db(rows):
+    import duckdb
+
+    con = duckdb.connect()
+    con.execute("create table teams (team_id varchar, name varchar)")
+    con.execute("insert into teams values ('ITA', 'Italy U17'), ('ESP', 'Spain U17'), ('FRA', 'France U17')")
+    con.execute("create table sim_odds (checkpoint varchar, team_id varchar, p_win double)")
+    con.execute("create table sim_race (checkpoint varchar, cutoff_utc timestamp, team_id varchar, p_win double)")
+    con.executemany("insert into sim_odds values (?, ?, ?)", [(c, t, p) for c, t, p, _ in rows])
+    con.executemany("insert into sim_race values (?, ?, ?, ?)", [(c, ts, t, p) for c, t, p, ts in rows if c != "today"])
+    return con
+
+
+def test_title_odds_after_the_final_use_the_last_real_forecast():
+    con = _odds_db([("pre", "ITA", 0.059, "2026-11-19"), ("pre", "ESP", 0.13, "2026-11-19"), ("pre", "FRA", 0.088, "2026-11-19"),
+                    ("sf", "ITA", 0.41, "2026-12-10"), ("sf", "ESP", 0.59, "2026-12-10"), ("sf", "FRA", 0.0, "2026-12-10"),
+                    ("final", "ITA", 1.0, "2026-12-13"), ("final", "ESP", 0.0, "2026-12-13"), ("final", "FRA", 0.0, "2026-12-13"),
+                    ("today", "ITA", 1.0, None), ("today", "ESP", 0.0, None), ("today", "FRA", 0.0, None)])
+    rows = md.title_odds(con)
+    assert [r["team"] for r in rows] == ["Italy", "Spain"]  # top team drawn last
+    assert rows[1] == dict(team="Spain", pre=13.0, now=59.0)
+
+
+def test_title_odds_during_the_tournament_use_today():
+    con = _odds_db([("pre", "ITA", 0.059, "2026-11-19"), ("pre", "ESP", 0.13, "2026-11-19"),
+                    ("today", "ITA", 0.3, None), ("today", "ESP", 0.7, None)])
+    assert md.title_odds(con)[-1] == dict(team="Spain", pre=13.0, now=70.0)

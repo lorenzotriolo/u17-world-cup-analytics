@@ -93,3 +93,33 @@ def test_float_noise_does_not_change_clusters():
     z = np.vstack([c + rng.normal(0, 0.3, size=(6, 5)) for c in centers])
     noisy = z + rng.uniform(-1e-12, 1e-12, size=z.shape)  # last-bit noise, as parallel aggregation produces
     assert styles.fit_clusters(noisy).tolist() == styles.fit_clusters(z).tolist()
+
+
+def _finish_tournament(c):
+    ko = [("sf1", "sf", "A0", "B0", 2, 1), ("sf2", "sf", "A1", "B1", 0, 1), ("f", "final", "A0", "B1", 1, 0)]
+    db.upsert(c, "matches", pl.DataFrame([dict(match_id=m, stage=s, home_id=h, away_id=a, home_goals=hg, away_goals=ag,
+                                               status="finished") for m, s, h, a, hg, ag in ko]), ["match_id"])
+
+
+def test_after_the_final_the_semi_finalists_are_compared_with_the_others(tmp_path):
+    c = build(tmp_path)
+    _finish_tournament(c)
+    groups = styles.advanced_groups(c)
+    assert {t for t, g in groups.items() if g == "semifinalists"} == {"A0", "B0", "A1", "B1"}
+    assert groups["A2"] == "others"
+
+
+def test_after_the_final_trends_use_the_semi_finalist_groups(tmp_path):
+    c = build(tmp_path)
+    _finish_tournament(c)
+    styles.run(c)
+    got = {r[0] for r in c.execute("select distinct group_value from style_trends where dimension = 'advanced'").fetchall()}
+    assert got == {"semifinalists", "others"}
+
+
+def test_during_the_knockouts_teams_still_in_are_compared_with_the_eliminated(tmp_path):
+    c = build(tmp_path)
+    db.upsert(c, "matches", pl.DataFrame([dict(match_id="sf1", stage="sf", home_id="A0", away_id="B0", status="scheduled")]),
+              ["match_id"])
+    groups = styles.advanced_groups(c)
+    assert groups["A0"] == "alive" and groups["A2"] == "eliminated"

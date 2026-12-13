@@ -56,12 +56,20 @@ def match_features(con: duckdb.DuckDBPyConnection) -> pl.DataFrame:
     return con.sql(FEATURE_SQL).pl()
 
 
-def _alive_teams(con) -> set[str]:
+def advanced_groups(con) -> dict[str, str]:
+    """Group of each team for the "advanced" style trend.
+
+    During the knockouts: "alive" (in an unplayed knockout match) or "eliminated". Once the final is played a
+    group of one (the champion) says nothing, so the four semi-finalists are compared with the others.
+    """
+    teams = [t for (t,) in con.execute("select team_id from teams").fetchall()]
     rows = con.execute("select home_id, away_id from matches where status <> 'finished' and stage <> 'group'").fetchall()
     alive = {t for r in rows for t in r if t}
-    if not alive:
-        alive = {w for (w,) in con.execute("select winner_id from bracket where stage = 'final'").fetchall() if w}
-    return alive
+    final_played = con.execute("select count(*) from matches where stage = 'final' and status = 'finished'").fetchall()[0][0]
+    if not alive and final_played:
+        semis = {t for r in con.execute("select home_id, away_id from matches where stage = 'sf'").fetchall() for t in r if t}
+        return {t: "semifinalists" if t in semis else "others" for t in teams}
+    return {t: "alive" if t in alive else "eliminated" for t in teams}
 
 
 def canonical_labels(labels) -> np.ndarray:
@@ -107,12 +115,11 @@ def run(con: duckdb.DuckDBPyConnection) -> None:
         schema=dict(team_id=pl.Utf8, pc1=pl.Float64, pc2=pl.Float64, cluster=pl.Int32)))
 
     conf = dict(con.execute("select team_id, confederation from nation_context").fetchall())
-    alive = _alive_teams(con)
+    advanced = advanced_groups(con)
     labelled = mf.with_columns(
         pl.col("team_id").replace_strict(conf, default=None).alias("confederation"),
         pl.when(pl.col("stage") == "group").then(pl.lit("group")).otherwise(pl.lit("knockout")).alias("stage_kind"),
-        pl.when(pl.col("team_id").is_in(list(alive))).then(pl.lit("alive")).otherwise(pl.lit("eliminated"))
-          .alias("advanced"),
+        pl.col("team_id").replace_strict(advanced, default="eliminated").alias("advanced"),
     )
     trends = []
     for dim, col in (("confederation", "confederation"), ("stage", "stage_kind"), ("advanced", "advanced")):
