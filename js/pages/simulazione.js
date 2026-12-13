@@ -3,6 +3,7 @@ import { load, optional } from "../data.js";
 import { t } from "../i18n/index.js";
 import { block, countryName, dataTable, esc, flag, num, pageHead } from "../ui.js";
 import { KO, teamIndex, winner } from "../model.js";
+import { podium } from "../outcome.js";
 import { dumbbell, mount, raceLines, rankedBars } from "../charts.js";
 
 const pc = (v) => `${num(100 * v, v > 0 && v < 0.1 ? 1 : 0)}%`;
@@ -32,7 +33,8 @@ page("sim", async (root) => {
   const name = (id) => countryName(code(id));
   const team = (id) => (id ? `${flag(code(id))}<span class="n">${esc(name(id))}</span>` : `<span class="n">${esc(t("common.tbd"))}</span>`);
 
-  root.insertAdjacentHTML("beforeend", pageHead(t("sim.h1"), t("sim.dek")));
+  const pod = podium(d.matches);  // after the final the page reads the forecasts in hindsight
+  root.insertAdjacentHTML("beforeend", pageHead(t(pod ? "sim.h1_over" : "sim.h1"), t(pod ? "sim.dek_over" : "sim.dek")));
   if (!odds.length) {
     root.insertAdjacentHTML("beforeend", `<div class="wrap"><div class="empty"><p>${esc(t("sim.nodata"))}</p></div></div>`);
     return;
@@ -56,8 +58,10 @@ page("sim", async (root) => {
   };
 
   // ---------- title odds ----------
-  const today = odds.filter((o) => o.checkpoint === "today" && o.p_win > 0).sort((a, b) => b.p_win - a.p_win);
-  const oddsRows = today.map((o) => ({ label: name(o.team_id), value: 100 * o.p_win,
+  const today = odds.filter((o) => o.checkpoint === (pod ? "pre" : "today") && o.p_win > 0).sort((a, b) => b.p_win - a.p_win);
+  // before kick-off every team had a chance: the chart keeps the top 16 and the champion, the table keeps everyone
+  const shown = pod ? today.filter((o, i) => i < 16 || o.team_id === pod.champion) : today;
+  const oddsRows = shown.map((o) => ({ label: name(o.team_id), value: 100 * o.p_win, hl: pod?.champion === o.team_id,
     tip: t("sim.tip_odds", { c: name(o.team_id), p: pc(o.p_win) }) }));
   const oddsTable = dataTable([{ label: t("common.team"), align: "l" }, ...KO.slice(1).map((s) => ({ label: t(`stage.${s}`) })),
     { label: t("sim.col_pwin"), g: "index.p_win" }],
@@ -87,15 +91,16 @@ page("sim", async (root) => {
 
   // ---------- page ----------
   root.insertAdjacentHTML("beforeend",
-    block(t("sim.odds_h"), t("sim.odds_note"), `<div class="chart" id="c-odds"></div>${oddsTable}`, "index.p_win") +
-    block(t("sim.bracket_h"), t("sim.bracket_note"), bracketHtml(probCell, t("sim.bracket_h")), "concept.simulation") +
-    block(t("sim.play_h"), t("sim.play_note"), `<div class="play-ctl">
+    block(t(pod ? "sim.odds_h_over" : "sim.odds_h"), pod ? t("sim.odds_note_over", { c: name(pod.champion) }) : t("sim.odds_note"),
+      `<div class="chart" id="c-odds"></div>${oddsTable}`, "index.p_win") +
+    (pod ? "" : block(t("sim.bracket_h"), t("sim.bracket_note"), bracketHtml(probCell, t("sim.bracket_h")), "concept.simulation")) +
+    block(t("sim.play_h"), t(pod ? "sim.play_note_over" : "sim.play_note"), `<div class="play-ctl">
         ${finalPlayed ? "" : `<button type="button" class="btn" data-mode="today">${esc(t("sim.play_today"))}</button>`}
         <button type="button" class="btn" data-mode="start">${esc(t("sim.play_start"))}</button>
         <p class="note" id="play-note" aria-live="polite"></p></div>
       <div id="play-board" hidden></div><p class="champ" id="play-champ" aria-live="polite"></p>`) +
-    block(t("sim.race_h"), t("sim.race_note"), `<div class="chart" id="c-race"></div><div id="t-race"></div>`, "concept.posterior") +
-    block(t("sim.surprise_h"), t("sim.surprise_note"), `<div class="grid surprises">
+    block(t("sim.race_h"), t(pod ? "sim.race_note_over" : "sim.race_note"), `<div class="chart" id="c-race"></div><div id="t-race"></div>`, "concept.posterior") +
+    block(t("sim.surprise_h"), t(pod ? "sim.surprise_note_over" : "sim.surprise_note"), `<div class="grid surprises">
         <div><h3>${esc(t("sim.surprise_up"))}</h3><div class="chart" id="c-up"></div></div>
         <div><h3>${esc(t("sim.surprise_down"))}</h3><div class="chart" id="c-down"></div></div></div><div id="t-sur"></div>`, "index.expected_stage"));
 
@@ -157,7 +162,8 @@ page("sim", async (root) => {
     const last = cps[cps.length - 1].checkpoint;
     const all = [...byTeam].map(([id, m]) => ({ id, label: name(id), latest: m.get(last) ?? 0, peak: Math.max(...m.values()),
       points: cps.map((c, i) => ({ x: labels[i], y: m.get(c.checkpoint) ?? 0 })) }));
-    const top = [...all].sort((a, b) => b.latest - a.latest).slice(0, 3);
+    const top = pod ? [pod.champion, pod.runnerUp, pod.third].map((id) => all.find((s) => s.id === id)).filter(Boolean)
+      : [...all].sort((a, b) => b.latest - a.latest).slice(0, 3);
     const next = all.filter((s) => !top.includes(s)).sort((a, b) => b.peak - a.peak).slice(0, 5);
     const series = all.filter((s) => s.peak >= 0.005).map((s) => ({ ...s,
       tier: top.includes(s) ? top.indexOf(s) : next.includes(s) ? "hl" : "ctx" }));
@@ -178,7 +184,7 @@ page("sim", async (root) => {
     if (up.length) mount(root.querySelector("#c-up"), dumbbell(up, ticks));
     if (down.length) mount(root.querySelector("#c-down"), dumbbell(down, ticks));
     root.querySelector("#t-sur").innerHTML = dataTable([{ label: t("common.team"), align: "l" },
-      { label: t("sim.col_expected"), g: "index.expected_stage" }, { label: t("sim.col_reached") }, { label: t("common.alive") }],
+      { label: t("sim.col_expected"), g: "index.expected_stage" }, { label: t("sim.col_reached") }, { label: t(pod ? "sim.champion" : "common.alive") }],
     [...up, ...down].map((r) => [esc(r.label), num(r.expected, 1), esc(stageName(r.reached)), r.alive ? "✓" : ""]));
   }
 });

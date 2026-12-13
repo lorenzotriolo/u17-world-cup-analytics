@@ -5,6 +5,7 @@ import { block, esc, flag, gTitle, gi, num, pct, signed, stats, table, teamLabel
 import { PIZZA_MIN_MINUTES, ROLE_ORDER, familyNames, playerIndex, playerPercentiles, postIndex, teamIndex } from "../model.js";
 import { intervalDots, mount, pizza, rankedBars } from "../charts.js";
 import { pizzaOpts, pizzaTable, toSlices } from "./common.js";
+import { TEAM_MIN_MINUTES, roleLeaders } from "../outcome.js";
 import { shareBlock, shareMap, similarBlock, splitBlock, splitRows, summary } from "./scout.js";
 import { isWatched, onWatchChange, toggleWatch, watched } from "../watchlist.js";
 
@@ -129,6 +130,18 @@ page("giocatori", async (root) => {
     window.addEventListener("afterprint", () => document.body.classList.remove("print-sheet"));
     if (rows.length) mount(root.querySelector("#c-prof"), intervalDots(rows, { zero: false, ref: 100 }));
     if (obsRows.length) mount(root.querySelector("#c-obs"), rankedBars(obsRows, { fmt: (x) => num(x, 2) }));
+  }
+
+  // ---------- best three per role (the home's team of the tournament links here) ----------
+  if (!p) {
+    const lead = roleLeaders(people, 3);
+    root.insertAdjacentHTML("beforeend", `<div id="ruoli">${block(t("giocatori.roles_h"), t("giocatori.roles_note", { m: TEAM_MIN_MINUTES }),
+      `<div class="roles">${[...lead].filter(([, ps]) => ps.length).map(([role, ps]) => `<div><h3>${esc(t(`role_pl.${role}`))}</h3>${table(
+        [{ label: "#" }, { label: t("common.player"), align: "l" }, { label: t("common.team"), align: "l" },
+         { label: t("common.score"), g: "index.score" }, { label: t("giocatori.roles_ci") }],
+        ps.map((x, i) => [i + 1, `<a href="?p=${encodeURIComponent(x.player_id)}">${esc(x.name)}</a>${x.gem ? ` <span class="gemtag">${esc(t("common.gem"))}</span>` : ""}`,
+          teamLabel(teams.get(x.team_id)?.code), signed(x.score, 2), `${signed(x.lo, 2)} / ${signed(x.hi, 2)}`]))}</div>`).join("")}</div>`)}</div>`);
+    if (location.hash === "#ruoli") root.querySelector("#ruoli").scrollIntoView();  // the block did not exist when the page loaded
   }
 
   // ---------- list ----------

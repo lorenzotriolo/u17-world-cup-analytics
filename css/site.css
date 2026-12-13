@@ -401,3 +401,45 @@ ul.bullets li { margin: 3px 0; }
 /* the players list has twelve columns: a tighter type size and padding keep it inside the page column */
 #f-list table.t { font-size: 14px; }
 #f-list table.t th, #f-list table.t td { padding-left: 6px; padding-right: 6px; }
+
+/* ---------- the tournament is over: champion, podium, team of the tournament ---------- */
+.champ { display: flex; gap: clamp(14px, 2.4vw, 26px); align-items: center; }
+.champ .flag.xl { width: clamp(88px, 12vw, 148px); height: auto; aspect-ratio: 4 / 3; box-shadow: 0 0 0 3px var(--gold); }
+.hero.over h1 { max-width: 16ch; font-size: clamp(40px, 7vw, 92px); }
+.champ-final { font: 400 clamp(18px, 2.1vw, 22px)/1.35 var(--figures); margin: 10px 0 0; color: var(--ink-2); }
+.podium { list-style: none; padding: 0; margin: clamp(18px, 3vw, 28px) 0 0; display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.podium li { padding: 12px 14px 12px 0; min-width: 0; }
+.podium li + li { border-left: 1px solid var(--rule); padding-left: 14px; }
+.podium a { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+.podium a:hover b { text-decoration: underline; }
+.podium b { display: block; font: 600 clamp(19px, 2vw, 24px)/1.1 var(--display); }
+.podium small { font: 400 14px/1.3 var(--figures); color: var(--ink-2); }
+.podium .p1 b { color: var(--maroon); }
+:root[data-theme="dark"] .podium .p1 b { color: #ff9fbd; }
+@media (max-width: 640px) {
+  .podium { grid-template-columns: 1fr 1fr; }
+  .podium li:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .podium li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .champ { align-items: flex-start; }
+}
+.wall a.champ { outline: 3px solid var(--gold); outline-offset: 1px; z-index: 1; }
+
+.pitch { position: relative; overflow: hidden; display: grid; gap: clamp(10px, 2vw, 18px); padding: clamp(16px, 3vw, 28px) clamp(8px, 2vw, 18px);
+  border: 2px solid color-mix(in srgb, var(--s3) 55%, var(--paper)); border-radius: 6px;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--s3) 13%, var(--paper)) 0 12.5%,
+    color-mix(in srgb, var(--s3) 19%, var(--paper)) 12.5% 25%); }
+.pitch::before { content: ""; position: absolute; left: 24%; right: 24%; bottom: -2px; height: 21%; border: 2px solid color-mix(in srgb, var(--s3) 40%, var(--paper)); }
+.pitch::after { content: ""; position: absolute; left: 50%; top: 0; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border: 2px solid color-mix(in srgb, var(--s3) 40%, var(--paper)); border-radius: 50%; }
+.pitch .line { position: relative; z-index: 1; display: flex; justify-content: space-evenly; gap: 6px; }
+.xi { display: grid; justify-items: center; gap: 3px; width: clamp(66px, 11vw, 104px); padding: 8px 4px 6px; text-align: center;
+  background: var(--paper-2); border: 1px solid var(--rule); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.xi:hover, .xi:focus-visible { border-color: var(--maroon); }
+.xi .nm { font: 600 clamp(14px, 1.5vw, 17px)/1.1 var(--display); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xi .sc { font: 400 13px/1 var(--figures); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px 28px; }
+.roles h3 { font: 600 22px/1.1 var(--display); margin: 12px 0 4px; }
+.roles h3::first-letter { text-transform: uppercase; }
+#ruoli { scroll-margin-top: 12px; }

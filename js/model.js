@@ -1,6 +1,9 @@
 // Tournament logic shared by pages: team lookup, who is still alive, style family names, player index.
 import { t } from "./i18n/index.js";
 import { countryName } from "./ui.js";
+import { winner } from "./outcome.js";
+
+export { winner };
 
 export const ROLE_ORDER = ["GK", "CB", "FB", "CM", "AM_W", "ST"];
 export const KO = ["r32", "r16", "qf", "sf", "final"];
@@ -40,14 +43,6 @@ export function teamStatus(matches, teams) {
   const final = matches.find((m) => m.stage === "final" && m.status === "finished");
   if (final) for (const [id, s] of status) s.alive = id === winner(final);
   return status;
-}
-
-export function winner(m) {
-  if (m.status !== "finished") return null;
-  if (m.home_goals > m.away_goals) return m.home_id;
-  if (m.away_goals > m.home_goals) return m.away_id;
-  if (m.pens_home != null && m.pens_away != null) return m.pens_home > m.pens_away ? m.home_id : m.away_id;
-  return null;
 }
 
 /** Name each style family by the two features that set it apart most: "More possession, fewer long balls" (in the page language). */

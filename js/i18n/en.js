@@ -96,7 +96,11 @@ export const T = /*T*/{
     "yellow_cards": "Yellow cards",
     "red_cards": "Red cards",
     "cards": "Cards",
-    "cards_cell": "{y} yellow, {r} red"
+    "cards_cell": "{y} yellow, {r} red",
+    "place_1": "Champions",
+    "place_2": "2nd place",
+    "place_3": "3rd place",
+    "place_4": "4th place"
   },
   "home": {
     "h1": "The future of football runs through Doha",
@@ -120,7 +124,20 @@ export const T = /*T*/{
     "s_style_h": "Every team has its own way of playing",
     "s_style_p": "Some keep the ball, some go long, some wait and counter. A map puts teams that play alike next to each other.",
     "s_style_go": "Playing styles",
-    "s_style_cap": "In blue the {n} teams still in. Hover a point for the name."
+    "s_style_cap": "In blue the {n} teams still in. Hover a point for the name.",
+    "dek_over": "{players} players from {teams} national teams played at the U17 World Cup. Here you find who won, who shone, who nobody knew yet, where they grow up and how every team played.",
+    "champ_h": "{c}, U17 world champions",
+    "champ_final": "They beat {o} {s} in the final on {d}.",
+    "podium": "Final standings",
+    "wall_over": "In colour the champions, in grey the other {n} teams.",
+    "stat_scorer": "top scorer, {g} goals",
+    "xi_h": "Team of the tournament",
+    "xi_p": "The best player in each role by our score, lined up in a 4-3-3, among those who played at least {m} minutes. It is the model's pick, not an official award.",
+    "xi_go": "The ranking by role",
+    "xi_aria": "Team of the tournament in a 4-3-3",
+    "xi_tip": "{n}, {team}, {role}: performance {s}",
+    "s_talent_h_over": "The players who made the difference",
+    "s_style_cap_over": "In blue the four semi-finalists. Hover a point for the name."
   },
   "gironi": {
     "h1": "The groups",
@@ -196,7 +213,10 @@ export const T = /*T*/{
     "metric": "Statistic",
     "tip_metric": "{m}: {v} per 90' (role average {avg})",
     "xg_note": "{g} goals from {x} xG on {s} shots",
-    "first_n": "(first {n})"
+    "first_n": "(first {n})",
+    "roles_h": "The best by role",
+    "roles_note": "The three highest performance scores in each role among those who played at least {m} minutes, with the 90% interval.",
+    "roles_ci": "90% interval"
   },
   "talenti": {
     "h1": "The talents of the tournament",
@@ -272,7 +292,10 @@ export const T = /*T*/{
     "eliminated": "Knocked out",
     "up": "more than usual",
     "down": "less than usual",
-    "and": "and"
+    "and": "and",
+    "semifinalists": "Semi-finalists",
+    "others": "The others",
+    "advanced_over": "The semi-finalists against the others"
   },
   "metodo": {
     "h1": "How these numbers are made",
@@ -284,7 +307,7 @@ export const T = /*T*/{
     "how_4": "For each estimate we also say how sure we are, with a band: the wider it is, the less we know.",
     "how_5": "We use no ratings from other websites and no subjective judgements.",
     "limits": "The limits",
-    "lim_1": "Each team played 3 to 7 matches: that is little, and the estimates change every matchday.",
+    "lim_1": "Each team played 3 to 8 matches: that is little, and the estimates stay uncertain.",
     "lim_2": "Expected goals (xG) come from our own model on SofaScore shot maps (distance, angle, head or foot, type of play); we have no position data for keepers and defenders.",
     "lim_3": "A personal study project, not affiliated with FIFA or the data sources: only derived numbers are shown here.",
     "lim_4": "The simulation knows nothing of injuries, suspensions and rotation, and treats penalties as a coin.",
@@ -322,7 +345,8 @@ export const T = /*T*/{
     "aria": "Pizza plot of {name}: {list}",
     "home_h": "The best so far, slice by slice",
     "strength_attack": "Attacking strength",
-    "strength_defense": "Defensive strength"
+    "strength_defense": "Defensive strength",
+    "home_h_over": "The best of the tournament, slice by slice"
   },
   "role_pl": {
     "GK": "goalkeeper",
@@ -375,7 +399,17 @@ export const T = /*T*/{
     "home_h": "Who wins? Our probabilities",
     "home_p": "We play the rest of the tournament 20,000 times with a model that learns from every result.",
     "home_go": "The simulation",
-    "nodata": "The simulation has not been computed yet: run uv run u17 simulate and then uv run u17 export-site."
+    "nodata": "The simulation has not been computed yet: run uv run u17 simulate and then uv run u17 export-site.",
+    "h1_over": "Who was meant to win, and who did",
+    "dek_over": "During the tournament we played the remaining matches 20,000 times, with a model that learns from the results. Now that it is over, here are the odds before kick-off, how they moved round after round, and the teams that proved them wrong.",
+    "odds_h_over": "The odds before kick-off",
+    "odds_note_over": "The share of simulated tournaments won by each team, with the estimate from before kick-off. In dark red {c}, who actually won.",
+    "play_note_over": "A tournament drawn at random from those simulated before kick-off: if it were played again from the start, who would win?",
+    "race_note_over": "How the probability of winning changed after every matchday and every round, up to the final. In colour the top three, in dark grey the five others with the highest peak.",
+    "surprise_note_over": "The hollow circle is how far we expected the team to go before the tournament, the solid dot how far it really went.",
+    "home_h_over": "Did we see it coming?",
+    "home_p_over": "Before kick-off {c} had a {p} chance of the title: {r} teams were rated higher. In dark red the team that won.",
+    "home_p_over_fav": "Before kick-off {c} were the favourites, with a {p} chance of the title. In dark red the team that won."
   },
   "gloss": {
     "aria": "What is it: {t}",
