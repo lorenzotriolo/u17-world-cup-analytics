@@ -8,7 +8,8 @@ import { mount, pizza, rankedBars } from "../charts.js";
 import { pizzaOpts, pizzaTable, playerCard, toSlices } from "./common.js";
 
 page("squadra", async (root) => {
-  const d = await load("teams", "squads", "matches", "team_strength", "team_style", "team_style_map", "players");
+  // strength: the Bayesian team model of the simulation and the paper (team_strength is only the opponent adjustment)
+  const d = await load("teams", "squads", "matches", "team_strength_bayes", "team_style", "team_style_map", "players");
   const perf = await optional("player_performance", []);
   const gems = await optional("hidden_gems", []);
   const [ratings, formations, lineup] = await Promise.all([optional("player_rating", []), optional("team_formation", []),
@@ -23,9 +24,9 @@ page("squadra", async (root) => {
   document.title = `${tm.nm} – ${document.title.split("–").pop().trim()}`;
 
   const st = teamStatus(d.matches, d.teams).get(tm.team_id);
-  const ranked = [...d.team_strength].sort((a, b) => b.overall - a.overall);
+  const ranked = [...d.team_strength_bayes].sort((a, b) => b.overall - a.overall);
   const rank = ranked.findIndex((s) => s.team_id === tm.team_id) + 1;
-  const str = d.team_strength.find((s) => s.team_id === tm.team_id);
+  const str = d.team_strength_bayes.find((s) => s.team_id === tm.team_id);
 
   // ---- header + key facts
   const place = placeOf(podium(d.matches), tm.team_id);  // after the final: champion, 2nd, 3rd, 4th
@@ -69,7 +70,7 @@ page("squadra", async (root) => {
   if (tm.free_agents) whereRows.push({ label: t("squadra.free"), value: tm.free_agents, hl: false });
 
   // ---- style
-  const slices = toSlices(teamPercentiles(tm.team_id, d.team_style, d.team_strength));
+  const slices = toSlices(teamPercentiles(tm.team_id, d.team_style, d.team_strength_bayes));
   const { names } = familyNames(d.team_style, d.team_style_map);
   const cl = d.team_style_map.find((r) => r.team_id === tm.team_id)?.cluster;
   const family = cl != null ? `<p class="lede"><strong>${esc(t("squadra.family"))}${gi("concept.family")}:</strong> ${esc(names.get(cl) ?? "")}</p>` : "";
