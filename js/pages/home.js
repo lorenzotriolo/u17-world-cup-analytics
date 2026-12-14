@@ -4,25 +4,8 @@ import { lang, t } from "../i18n/index.js";
 import { countryName, esc, flag, gi, num, signed } from "../ui.js";
 import { PIZZA_MIN_MINUTES, RANK_MIN_MINUTES, playerIndex, playerPercentiles, postIndex, teamIndex, teamStatus } from "../model.js";
 import { mount, pizza, rankedBars, splitBars, stylePanel } from "../charts.js";
-import { pizzaOpts, playerCard, toSlices } from "./common.js";
-import { TEAM_MIN_MINUTES, bestEleven, podium, topScorers } from "../outcome.js";
-
-/** One player on the drawn pitch: flag, surname, score; the full name is in the tooltip. */
-function xiSlot(p, teams) {
-  const tm = teams.get(p.team_id) || {};
-  const tip = t("home.xi_tip", { n: p.name, team: tm.nm ?? "", role: t(`role.${p.role}`), s: signed(p.score, 2) });
-  return `<a class="xi" href="giocatori.html?p=${encodeURIComponent(p.player_id)}" title="${esc(tip)}" aria-label="${esc(tip)}">
-    ${flag(tm.code)}<span class="nm">${esc(p.name.split(" ").slice(-1)[0])}</span><span class="sc">${signed(p.score, 2)}</span></a>`;
-}
-
-/** 4-3-3 from bestEleven, attack at the top; full-backs on the flanks of the back line. */
-function pitchHtml(xi, teams) {
-  const by = new Map(xi.map((r) => [r.role, r.players]));
-  const [fb1, fb2] = by.get("FB"), [w1, w2] = by.get("AM_W");
-  const lines = [[w1, ...by.get("ST"), w2], by.get("CM"), [fb1, ...by.get("CB"), fb2], by.get("GK")];
-  return `<div class="pitch" role="group" aria-label="${esc(t("home.xi_aria"))}">${lines.map((l) =>
-    `<div class="line">${l.filter(Boolean).map((p) => xiSlot(p, teams)).join("")}</div>`).join("")}</div>`;
-}
+import { XI_CAP, formationPicker, pizzaOpts, playerCard, teamOfTournament, toSlices } from "./common.js";
+import { PHASE_MIN_MINUTES, TEAM_MIN_MINUTES, bestPlayer, podium, topScorers } from "../outcome.js";
 
 page("home", async (root) => {
   const d = await load("teams", "squads", "matches", "players", "player_performance", "hidden_gems",
@@ -33,6 +16,7 @@ page("home", async (root) => {
   const nPlayers = d.squads.reduce((s, x) => s + x.n, 0);
   const alive = [...status.values()].filter((s) => s.alive).length;
   const pod = podium(d.matches);  // set once the final is played: the site then tells the outcome
+  d.player_rating = await optional("player_rating", []);
   const everyone = playerIndex(d);
 
   // ---------- hero: wall of nations ----------
@@ -90,30 +74,66 @@ page("home", async (root) => {
       </div>
     </section>`);
 
-  if (pod) root.insertAdjacentHTML("beforeend", `
+  // team of the tournament, same rules as the continents' (common.teamOfTournament), over the whole tournament or
+  // one phase (player_rating_phase: rating and minutes of that phase alone, floor of one full match)
+  const phaseRows = pod ? await optional("player_rating_phase", []) : [];
+  const byId = new Map(everyone.map((p) => [p.player_id, p]));
+  const phasePool = (ph) => phaseRows.filter((r) => r.phase === ph && byId.has(r.player_id))
+    .map((r) => ({ ...byId.get(r.player_id), role: r.role, rating: r.rating, minutes: r.minutes }));
+  const phases = ["all", ...["group", "knockout"].filter((ph) => phaseRows.some((r) => r.phase === ph))];
+  let xiForm = "4-3-3", xiPhase = "all";
+  const xiOf = () => teamOfTournament(xiPhase === "all" ? everyone : phasePool(xiPhase), teams, xiForm,
+    t("home.xi_aria", { f: xiForm }) + (xiPhase === "all" ? "" : `, ${t(`home.xi_ph_${xiPhase}`)}`),
+    { minMinutes: xiPhase === "all" ? TEAM_MIN_MINUTES : PHASE_MIN_MINUTES });
+  if (pod) {
+    root.insertAdjacentHTML("beforeend", `
     <section class="block wrap"><div class="story">
-      <div class="txt"><h2>${esc(t("home.xi_h"))}</h2><p>${esc(t("home.xi_p", { m: TEAM_MIN_MINUTES }))}</p>
-        <a class="go" href="giocatori.html#ruoli">${esc(t("home.xi_go"))}</a></div>
-      ${pitchHtml(bestEleven(everyone), teams)}
+      <div class="txt"><h2>${esc(t("home.xi_h"))}</h2><p>${esc(t("home.xi_p", { m: TEAM_MIN_MINUTES, k: XI_CAP }))}</p>
+        <div class="controls">${phases.length > 1 ? `<span class="seg wrap-seg" id="xi-phase" role="group" aria-label="${esc(t("home.xi_phase"))}">${phases.map((ph, i) =>
+          `<button type="button" data-ph="${ph}" aria-pressed="${i === 0}">${esc(t(`home.xi_ph_${ph}`))}</button>`).join("")}</span>` : ""}
+          ${formationPicker("xi-form", xiForm)}</div>
+        <p class="note" id="xi-phase-note" hidden>${esc(t("home.xi_ph_note", { m: PHASE_MIN_MINUTES }))}</p>
+        <a class="go" href="giocatori.html#ruoli">${esc(t("home.xi_go"))}</a>
+        <a class="go" href="talenti.html#continenti">${esc(t("home.xi_conf_go"))}</a></div>
+      <div id="xi-pitch">${xiOf()}</div>
     </div></section>`);
+    root.querySelectorAll("#xi-phase button").forEach((b) => b.addEventListener("click", () => {
+      root.querySelectorAll("#xi-phase button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      xiPhase = b.dataset.ph;
+      root.querySelector("#xi-phase-note").hidden = xiPhase === "all";
+      root.querySelector("#xi-pitch").innerHTML = xiOf();
+    }));
+    root.querySelector("#xi-form").addEventListener("change", (e) => {
+      xiForm = e.target.value;
+      root.querySelector("#xi-pitch").innerHTML = xiOf();
+    });
+  }
 
   // ---------- stories ----------
   const ps = everyone.filter((p) => p.score != null && p.minutes >= RANK_MIN_MINUTES);
-  const top = [...ps].sort((a, b) => b.score - a.score).slice(0, 6);
+  const top = ps.filter((p) => p.rating != null).sort((a, b) => b.rating - a.rating).slice(0, 6);
   const shown = new Set(top.map((p) => p.player_id));
   const gems = ps.filter((p) => p.gem && !shown.has(p.player_id)).sort((a, b) => b.score - a.score).slice(0, 4);
 
   const post = await optional("player_metric_post", []);
-  const bestSlices = top.length ? toSlices(playerPercentiles(top[0], everyone, postIndex(post))) : [];
+  // the best of the tournament slice by slice: the best outfield player, or the best goalkeeper
+  const postIdx = postIndex(post);
+  const bestPick = ["out", "gk"].map((k) => {
+    const p = bestPlayer(ps, { goalkeeper: k === "gk" });
+    return { k, p, slices: p ? toSlices(playerPercentiles(p, everyone, postIdx)) : [] };
+  }).filter((b) => b.slices.length);
+  const bestInfo = ({ p }) => `<p><a href="giocatori.html?p=${encodeURIComponent(p.player_id)}">${esc(p.name)}</a>, ${esc(teams.get(p.team_id)?.nm ?? "")}, ${esc(t(`role.${p.role}`))}</p>
+      <p class="note">${esc(t("pizza.note_player", { role: t(`role_pl.${p.role}`), m: PIZZA_MIN_MINUTES }))}</p>`;
   root.insertAdjacentHTML("beforeend", `
     <section class="block wrap"><div class="story">
       <div class="txt"><h2>${esc(t(pod ? "home.s_talent_h_over" : "home.s_talent_h"))}</h2><p>${esc(t("home.s_talent_p"))}</p>
         <a class="go" href="talenti.html">${esc(t("home.s_talent_go"))}</a></div>
-      <div class="cards">${top.map((p) => playerCard(p, teams)).join("")}</div>
+      <div class="cards">${top.map((p) => playerCard(p, teams, { by: "rating" })).join("")}</div>
     </div>
-    ${bestSlices.length ? `<div class="story best-pizza"><div class="txt"><h3>${esc(t(pod ? "pizza.home_h_over" : "pizza.home_h"))}${gi("concept.pizza")}</h3>
-      <p><a href="giocatori.html?p=${encodeURIComponent(top[0].player_id)}">${esc(top[0].name)}</a>, ${esc(teams.get(top[0].team_id)?.nm ?? "")}, ${esc(t(`role.${top[0].role}`))}</p>
-      <p class="note">${esc(t("pizza.note_player", { role: t(`role_pl.${top[0].role}`), m: PIZZA_MIN_MINUTES }))}</p></div>
+    ${bestPick.length ? `<div class="story best-pizza"><div class="txt"><h3>${esc(t(pod ? "pizza.home_h_over" : "pizza.home_h"))}${gi("concept.pizza")}</h3>
+      ${bestPick.length > 1 ? `<div class="controls"><span class="seg" id="best-pick" role="group" aria-label="${esc(t("pizza.home_pick"))}">${bestPick.map((b, i) =>
+        `<button type="button" data-k="${b.k}" aria-pressed="${i === 0}">${esc(t(`pizza.home_pick_${b.k}`))}</button>`).join("")}</span></div>` : ""}
+      <div id="best-info">${bestInfo(bestPick[0])}</div></div>
       <div class="chart" id="best-pizza"></div></div>` : ""}</section>
     <div class="band"><section class="wrap"><div class="story">
       <div class="txt"><h2>${esc(t("home.s_gems_h"))}</h2><p>${esc(t("home.s_gems_p"))}</p>
@@ -167,7 +187,17 @@ page("home", async (root) => {
       <figure class="chart"><div id="styles"></div><figcaption class="cap">${esc(pod ? t("home.s_style_cap_over") : t("home.s_style_cap", { n: alive }))}</figcaption></figure>
     </div></section>`);
 
-  if (bestSlices.length) mount(root.querySelector("#best-pizza"), pizza(bestSlices, pizzaOpts(bestSlices, top[0].name, "player", { maxSize: 460 })));
+  const showBest = (b) => {
+    root.querySelector("#best-info").innerHTML = bestInfo(b);
+    const old = root.querySelector("#best-pizza"), el = old.cloneNode(false);  // fresh node: mount watches its size
+    old.replaceWith(el);
+    mount(el, pizza(b.slices, pizzaOpts(b.slices, b.p.name, "player", { maxSize: 460 })));
+  };
+  if (bestPick.length) showBest(bestPick[0]);
+  root.querySelectorAll("#best-pick button").forEach((btn) => btn.addEventListener("click", () => {
+    root.querySelectorAll("#best-pick button").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+    showBest(bestPick.find((b) => b.k === btn.dataset.k));
+  }));
   if (odds.length) mount(root.querySelector("#sim-odds"), rankedBars(odds.map((o) => ({ label: countryName(code(o.team_id)),
     value: 100 * o.p_win, hl: pod?.champion === o.team_id, tip: t("sim.tip_odds", { c: countryName(code(o.team_id)), p: `${num(100 * o.p_win, o.p_win < 0.1 ? 1 : 0)}%` }) })),
   { fmt: (x) => `${num(x, x < 10 ? 1 : 0)}%` }));

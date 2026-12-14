@@ -70,7 +70,8 @@ export const T = /*T*/{
     "born": "Año",
     "minutes": "Minutos",
     "club": "Club",
-    "score": "Rendimiento",
+    "score": "Nivel",
+    "rating": "Rendimiento",
     "p_top20": "Prob. top 20%",
     "obscurity": "Fuera del radar",
     "height": "Estatura",
@@ -113,7 +114,7 @@ export const T = /*T*/{
     "stat_avg": "goles por partido",
     "stat_next": "próximo partido",
     "s_talent_h": "Los chicos que marcan la diferencia",
-    "s_talent_p": "Una clasificación construida solo con las acciones en el campo, rol por rol, corregida por la fuerza de los rivales.",
+    "s_talent_p": "El mejor rendimiento del torneo, puesto por puesto: goles, asistencias y todo lo demás que hicieron en el campo.",
     "s_talent_go": "Todos los talentos",
     "s_gems_h": "Buenos, pero casi nadie los conoce",
     "s_gems_p": "Jugadores que rinden como los mejores pero vienen de selecciones pequeñas, clubes poco conocidos o con muy poca visibilidad.",
@@ -132,12 +133,19 @@ export const T = /*T*/{
     "wall_over": "En color la campeona, en gris las otras {n} selecciones.",
     "stat_scorer": "máximo goleador, {g} goles",
     "xi_h": "El equipo del torneo",
-    "xi_p": "El mejor de cada puesto según nuestra puntuación, en un 4-3-3, entre quienes jugaron al menos {m} minutos. Es la elección del modelo, no un premio oficial.",
+    "xi_p": "El mejor rendimiento de cada puesto, en el esquema que elijas, entre quienes jugaron al menos {m} minutos, con un máximo de {k} jugadores por selección. Es la elección del modelo, no un premio oficial.",
     "xi_go": "La clasificación por puesto",
-    "xi_aria": "Equipo del torneo en 4-3-3",
+    "xi_aria": "Equipo del torneo en {f}",
     "xi_tip": "{n}, {team}, {role}: rendimiento {s}",
     "s_talent_h_over": "Los chicos que marcaron la diferencia",
-    "s_style_cap_over": "En azul las cuatro semifinalistas. Pasa sobre un punto para ver el nombre."
+    "s_style_cap_over": "En azul las cuatro semifinalistas. Pasa sobre un punto para ver el nombre.",
+    "xi_form": "Esquema",
+    "xi_conf_go": "El equipo de cada continente",
+    "xi_phase": "Elige la fase",
+    "xi_ph_all": "General",
+    "xi_ph_group": "Fase de grupos",
+    "xi_ph_knockout": "Fase final",
+    "xi_ph_note": "Solo los partidos de esta fase: el rendimiento se calcula sobre ellos, entre quienes jugaron al menos {m} minutos en ella."
   },
   "gironi": {
     "h1": "Los grupos",
@@ -201,7 +209,12 @@ export const T = /*T*/{
     "xg_for": "xG a favor por partido",
     "xg_against": "xG en contra por partido",
     "goals_vs_xg": "{gf} goles marcados con {xf} xG, {ga} encajados con {xa} xG en contra",
-    "notfound": "Selección no encontrada."
+    "notfound": "Selección no encontrada.",
+    "lineup_h": "El mejor once",
+    "lineup_note": "El sistema más usado, {f} en {n} partidos de {t}, con el mejor rendimiento en cada posición entre quienes tienen ese puesto o ya jugaron ahí.",
+    "lineup_others": "Otros sistemas: {o}.",
+    "lineup_tip": "{n}, {role}: rendimiento {r}, {m} minutos en el torneo",
+    "lineup_aria": "Mejor once, {f}"
   },
   "giocatori": {
     "h1": "Todos los jugadores",
@@ -215,18 +228,27 @@ export const T = /*T*/{
     "xg_note": "{g} goles con {x} xG en {s} tiros",
     "first_n": "(primeros {n})",
     "roles_h": "Los mejores por puesto",
-    "roles_note": "Los tres rendimientos más altos de cada puesto entre quienes jugaron al menos {m} minutos, con el intervalo al 90%.",
-    "roles_ci": "Intervalo 90%"
+    "roles_note": "Los cinco rendimientos más altos de cada puesto entre quienes jugaron al menos {m} minutos. Al lado, el nivel estimado: dice cuánto vale el jugador; el rendimiento, lo que hizo en este torneo.",
+    "roles_ci": "Intervalo 90%",
+    "roles_all": "Ver la clasificación completa ({n})",
+    "roles_less": "Mostrar solo los {k} primeros"
   },
   "talenti": {
     "h1": "Los talentos del torneo",
     "dek": "Quién rinde mejor en su rol, conocidos y menos conocidos. La puntuación nace solo de las acciones en el campo.",
-    "top": "Los 25 mejores",
-    "top_note": "El punto es la puntuación, la franja cuán seguros estamos. En oro las joyas ocultas.",
+    "top": "Los 25 mejores del torneo",
+    "top_note": "Rendimiento en el torneo, entre quienes jugaron al menos {m} minutos. En rojo oscuro, las joyas ocultas.",
     "by_role": "Los mejores por rol",
+    "by_team": "Los tres mejores de cada selección",
+    "by_team_note": "Selecciones en orden alfabético; para cada una, los tres mejores rendimientos entre quienes jugaron al menos {m} minutos.",
     "all": "La clasificación completa",
     "birth": "Año de nacimiento",
-    "rank": "#"
+    "rank": "#",
+    "by_role_note": "Los cinco mejores rendimientos de cada puesto entre quienes jugaron al menos {m} minutos.",
+    "conf_h": "El equipo del torneo de cada continente",
+    "conf_pick": "Elige el continente",
+    "conf_note": "El mejor rendimiento de cada puesto entre los jugadores de las selecciones de un continente, en el esquema que elijas, entre quienes jugaron al menos {m} minutos, con un máximo de {k} jugadores por selección.",
+    "conf_aria": "Equipo del torneo, {c}, {f}"
   },
   "gems": {
     "h1": "Joyas ocultas",
@@ -234,7 +256,7 @@ export const T = /*T*/{
     "rule": "Regla",
     "rule_v": "al menos {m} minutos, probabilidad de top 20% de al menos {p}, índice Fuera del radar de al menos {o}",
     "count": "joyas encontradas",
-    "map": "Rendimiento e índice Fuera del radar",
+    "map": "Nivel e índice Fuera del radar",
     "map_note": "Cada punto es un jugador con al menos {m} minutos. Arriba a la derecha: fuerte y poco conocido. Las líneas son los umbrales.",
     "x": "Fuera del radar (0 = muy seguido, 1 = casi desconocido)",
     "y": "Probabilidad de estar entre el 20% mejor del rol",
@@ -323,7 +345,8 @@ export const T = /*T*/{
     "g_example": "Un ejemplo",
     "g_limit": "Atención",
     "how_6": "Para la simulación estimamos la fuerza de cada selección con un modelo bayesiano: parte de los resultados de las selecciones Sub-17 en los dos años anteriores al torneo, del ranking de la selección absoluta, de la historia en los Mundiales Sub-17 y del nivel de los clubes, y la estimación se actualiza tras cada jornada y cada ronda.",
-    "how_7": "Luego jugamos 20.000 veces los partidos que faltan: los goles se sortean según la fuerza de las dos selecciones y un empate en una eliminatoria es cara o cruz (los penaltis)."
+    "how_7": "Luego jugamos 20.000 veces los partidos que faltan: los goles se sortean según la fuerza de las dos selecciones y un empate en una eliminatoria es cara o cruz (los penaltis).",
+    "how_8": "Cada jugador tiene dos números. El nivel estima cuánto vale: en pocos partidos los goles y las asistencias dependen mucho de la suerte, así que pesan poco. El rendimiento cuenta lo que hizo en este torneo, goles y asistencias incluidos, la mitad cada 90 minutos y la otra mitad en total. El equipo del torneo y las listas de los mejores usan el rendimiento. Los partidos de eliminación directa pesan un poco más, hasta una vez y media en la final: lo justo para premiar a quien decidió los partidos importantes, sin dejar sitio solo a los equipos que llegaron lejos."
   },
   "pizza": {
     "median": "mediana",
@@ -346,7 +369,10 @@ export const T = /*T*/{
     "home_h": "El mejor hasta ahora, porción a porción",
     "strength_attack": "Fuerza en ataque",
     "strength_defense": "Fuerza en defensa",
-    "home_h_over": "El mejor del torneo, porción a porción"
+    "home_h_over": "El mejor del torneo, porción a porción",
+    "home_pick": "Elige el jugador",
+    "home_pick_out": "Jugador de campo",
+    "home_pick_gk": "Portero"
   },
   "role_pl": {
     "GK": "porteros",
@@ -490,7 +516,7 @@ export const T = /*T*/{
     "months_x": "meses después del 1 de enero de {y}",
     "months_col": "Meses después del 1 de enero",
     "year_plus": "{y} y después",
-    "perf": "¿Se nota la edad relativa en la puntuación?",
+    "perf": "¿Se nota la edad relativa en el nivel?",
     "perf_note": "Puntuación de rendimiento media por semestre de nacimiento, jugadores con al menos {m} minutos. Por cada año menos de edad la puntuación cambia {s} (banda al 90% de {lo} a {hi}); nacidos después de {y} frente a nacidos en {y}: {d}.",
     "perf_none": "La banda incluye el cero: una vez en la plantilla, los más jóvenes no rinden menos que los mayores.",
     "perf_lower": "Los más jóvenes puntúan algo menos, y la banda queda por debajo de cero: a esta edad un año de desarrollo aún se nota en el campo.",
@@ -507,5 +533,12 @@ export const T = /*T*/{
     "family": "Familia de estilo",
     "teams": "Equipos",
     "height": "Altura media (cm)"
+  },
+  "conf": {
+    "CAF": "África",
+    "CONCACAF": "Norte y Centroamérica",
+    "CONMEBOL": "Sudamérica",
+    "UEFA": "Europa",
+    "AFC_OFC": "Asia y Oceanía"
   }
 }/*end*/;

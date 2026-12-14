@@ -11,6 +11,8 @@ page("squadra", async (root) => {
   const d = await load("teams", "squads", "matches", "team_strength", "team_style", "team_style_map", "players");
   const perf = await optional("player_performance", []);
   const gems = await optional("hidden_gems", []);
+  const [ratings, formations, lineup] = await Promise.all([optional("player_rating", []), optional("team_formation", []),
+    optional("team_best_xi", [])]);
   const [teamXg, playerXg] = await Promise.all([optional("team_xg", []), optional("player_xg", [])]);
   const xgOf = new Map(playerXg.map((r) => [r.player_id, r]));
   const teams = teamIndex(d.teams, d.squads);
@@ -86,17 +88,42 @@ page("squadra", async (root) => {
     ga: num(tx.goals_against), xa: num(tx.xg_against, 1) }))}</p>` : "";
 
   // ---- players
-  const people = playerIndex({ players: d.players.filter((p) => p.team_id === tm.team_id), player_performance: perf, hidden_gems: gems });
-  const best = people.filter((p) => p.score != null && p.minutes >= RANK_MIN_MINUTES).sort((a, b) => b.score - a.score).slice(0, 4);
+  const people = playerIndex({ players: d.players.filter((p) => p.team_id === tm.team_id), player_performance: perf, hidden_gems: gems,
+    player_rating: ratings });
+  const best = people.filter((p) => p.rating != null && p.minutes >= RANK_MIN_MINUTES).sort((a, b) => b.rating - a.rating).slice(0, 4);
+
+  // ---- best line-up: the most used formation, with the best tournament rating that fits each position (models.lineups)
+  const forms = formations.filter((r) => r.team_id === tm.team_id).sort((a, b) => b.matches - a.matches);
+  const xi = lineup.filter((r) => r.team_id === tm.team_id);
+  const byId = new Map(people.map((p) => [p.player_id, p]));
+  let lineupBlock = "";
+  if (xi.length) {
+    const f = xi[0].formation, total = forms.reduce((s, r) => s + r.matches, 0);
+    const n = forms.find((r) => r.formation === f)?.matches ?? 0;
+    const lines = [...new Set(xi.map((r) => Math.floor(r.position_id / 10)))].sort((a, b) => b - a);  // attack on top
+    const card = (r) => {
+      const p = byId.get(r.player_id) || { name: "?" };
+      const sc = r.rating != null ? signed(r.rating, 2) : "–";
+      const tip = t("squadra.lineup_tip", { n: p.name, role: p.role ? t(`role.${p.role}`) : "", r: sc, m: num(p.minutes ?? 0) });
+      return `<a class="xi" href="giocatori.html?p=${encodeURIComponent(r.player_id)}" title="${esc(tip)}" aria-label="${esc(tip)}">
+        <span class="nm">${esc(p.name.split(" ").slice(1).join(" ") || p.name)}</span><span class="sc">${sc}</span></a>`;
+    };
+    const pitch = `<div class="pitch lineup" role="img" aria-label="${esc(t("squadra.lineup_aria", { f }))}">${lines.map((l) =>
+      `<div class="line">${xi.filter((r) => Math.floor(r.position_id / 10) === l).sort((a, b) => a.position_id - b.position_id).map(card).join("")}</div>`).join("")}</div>`;
+    const others = forms.filter((r) => r.formation !== f).map((r) => `${r.formation} (${r.matches})`).join(", ");
+    lineupBlock = block(t("squadra.lineup_h"), t("squadra.lineup_note", { f, n, t: total }) + (others ? " " + t("squadra.lineup_others", { o: others }) : ""), pitch, "index.rating");
+  }
   const roster = [...people].sort((a, b) => (ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)) || (a.number ?? 99) - (b.number ?? 99));
   const rosterTable = table(
     [{ label: "#" }, { label: t("common.player"), align: "l" }, { label: t("common.role"), align: "l" }, { label: t("common.born") },
      { label: t("common.height") }, { label: t("common.club"), align: "l" }, { label: t("common.minutes") },
-     ...(playerXg.length ? [{ label: t("common.xg"), g: "concept.xg" }] : []), { label: t("common.score"), g: "index.score" }],
+     ...(playerXg.length ? [{ label: t("common.xg"), g: "concept.xg" }] : []), { label: t("common.rating"), g: "index.rating" },
+     { label: t("common.score"), g: "index.score" }],
     roster.map((p) => [p.number ?? "", `<a href="giocatori.html?p=${encodeURIComponent(p.player_id)}">${esc(p.name)}</a>${p.gem ? ` <span class="gemtag">${esc(t("gems.gem_label"))}</span>` : ""}`,
       esc(p.role ? t(`role.${p.role}`) : ""), p.birth_year ?? "", p.height ? `${p.height}` : "",
       p.club ? `${flag(p.club_country)} ${esc(p.club)}` : esc(t("squadra.free")), num(p.minutes),
-      ...(playerXg.length ? [p.minutes ? num(xgOf.get(p.player_id)?.xg ?? 0, 1) : ""] : []), signed(p.score, 2)]),
+      ...(playerXg.length ? [p.minutes ? num(xgOf.get(p.player_id)?.xg ?? 0, 1) : ""] : []), p.rating != null ? signed(p.rating, 2) : "",
+      signed(p.score, 2)]),
     { wide: true, rowClass: (_, i) => (roster[i].gem ? "gem" : "") });
 
   root.insertAdjacentHTML("beforeend", back + head + `<div class="wrap">${facts}</div>` +
@@ -105,7 +132,8 @@ page("squadra", async (root) => {
     block(t("squadra.style"), t("pizza.note_team"), family + (slices.length ? `<div class="chart" id="c-style"></div>${pizzaTable(slices)}` : ""), "concept.pizza") +
     block(t("squadra.strength"), "", strengthBlock, "concept.strength") +
     (xgBlock ? block(t("squadra.xg"), t("squadra.xg_note"), xgBlock, "concept.xg") : "") +
-    (best.length ? block(t("squadra.best"), "", `<div class="cards">${best.map((p) => playerCard(p, teams)).join("")}</div>`, "index.score") : "") +
+    lineupBlock +
+    (best.length ? block(t("squadra.best"), "", `<div class="cards">${best.map((p) => playerCard(p, teams, { by: "rating" })).join("")}</div>`, "index.rating") : "") +
     block(t("squadra.roster"), "", rosterTable));
 
   if (whereRows.length) mount(root.querySelector("#c-where"), rankedBars(whereRows, { fmt: (x) => num(x) }));

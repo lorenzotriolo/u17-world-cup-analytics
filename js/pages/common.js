@@ -2,14 +2,16 @@
 import { t } from "../i18n/index.js";
 import { dataTable, esc, flag, gTitle, num, pct, signed } from "../ui.js";
 import { pizza } from "../charts.js";
+import { FORMATIONS, bestEleven, formationLines } from "../outcome.js";
 
-export function playerCard(p, teams) {
+/** by: "score" (estimated level) or "rating" (tournament rating) for the big number. */
+export function playerCard(p, teams, { by = "score" } = {}) {
   const tm = teams.get(p.team_id) || {};
   const club = p.club ? `${flag(p.club_country)} ${esc(p.club)}` : "";
   return `<a class="pcard${p.gem ? " gem" : ""}" href="giocatori.html?p=${encodeURIComponent(p.player_id)}">
     <div class="top">${flag(tm.code, "lg")}<div><div class="nm">${esc(p.name)}</div>
       <div class="meta">${esc(tm.nm ?? "")}, ${esc(t(`role.${p.role}`))}${p.birth_year ? `, ${p.birth_year}` : ""}</div></div></div>
-    <div class="big">${signed(p.score, 2)}<small>${esc(t("common.score"))}</small></div>
+    <div class="big">${signed(p[by], 2)}<small>${esc(t(by === "rating" ? "common.rating" : "common.score"))}</small></div>
     <div class="meta">${esc(t("common.p_top20"))} ${pct(p.p_top20)}, ${num(p.minutes)} ${esc(t("common.minutes").toLowerCase())}</div>
     ${club ? `<div class="meta">${club}</div>` : ""}
     ${p.gem ? `<span class="gemtag">${esc(t("gems.gem_label"))}</span>` : ""}
@@ -60,4 +62,33 @@ export function pizzaTable(slices, compare = null) {
     if (compare) row.push(cmp.has(s.key) ? num(cmp.get(s.key).pct, 0) : "–");
     return row;
   }));
+}
+
+/** One player on the drawn pitch: flag, surname, tournament rating; the full name is in the tooltip. */
+export function xiSlot(p, teams) {
+  const tm = teams.get(p.team_id) || {};
+  const tip = t("home.xi_tip", { n: p.name, team: tm.nm ?? "", role: t(`role.${p.role}`), s: signed(p.rating, 2) });
+  return `<a class="xi" href="giocatori.html?p=${encodeURIComponent(p.player_id)}" title="${esc(tip)}" aria-label="${esc(tip)}">
+    ${flag(tm.code)}<span class="nm">${esc(p.name.split(" ").slice(1).join(" ") || p.name)}</span><span class="sc">${signed(p.rating, 2)}</span></a>`;
+}
+
+/** Team of the tournament with the rules chosen for the site: at most `cap` players per national team and at most
+ * one per team in each group of the formation (the second rule is not stated on the page, user's choice; the report
+ * explains it). */
+export const XI_CAP = 3;
+export function teamOfTournament(pool, teams, formation, label, { cap = XI_CAP, minMinutes } = {}) {
+  return pitchHtml(bestEleven(pool, { formation, maxPerTeam: cap, onePerRole: true, minMinutes }), teams, label, formation);
+}
+
+/** Drop-down of the formations, for a team of the tournament. */
+export function formationPicker(id, chosen) {
+  return `<label>${esc(t("home.xi_form"))} <select id="${id}">${Object.keys(FORMATIONS).map((f) =>
+    `<option value="${f}"${f === chosen ? " selected" : ""}>${f}</option>`).join("")}</select></label>`;
+}
+
+/** A bestEleven result drawn in its formation, attack at the top (lines from outcome.formationLines). */
+export function pitchHtml(xi, teams, label, formation = "4-3-3") {
+  const lines = formationLines(xi, formation);
+  return `<div class="pitch" role="group" aria-label="${esc(label)}">${lines.map((l) =>
+    `<div class="line">${l.filter(Boolean).map((p) => xiSlot(p, teams)).join("")}</div>`).join("")}</div>`;
 }
