@@ -253,3 +253,26 @@ def test_run_saves_template_when_known(con, tmp_path, monkeypatch):
     monkeypatch.setattr(team_bayes, "posterior", lambda *a, **k: _flat_post())
     sim.run(con, n=200, samples=10, cache_dir=tmp_path)
     assert (tmp_path / "r32_template.csv").read_text().count("\n") == 33  # header + 32 slots
+
+
+def test_run_writes_the_bayesian_strength_of_the_tournament_teams(con, tmp_path, monkeypatch):
+    """The paper ranks teams by the last posterior's mean: the site must show the same table."""
+    _make(con, played="r32")
+    from u17.models import team_bayes
+
+    post = _flat_post(strengths={"A1": 0.4, "B2": -0.2})
+    post = Posterior(post.team_ids + ["XX"], post.mu, np.hstack([post.att, np.ones((len(post.mu), 1))]),
+                     np.hstack([post.de, np.ones((len(post.mu), 1))]))
+    post.de[:, post.team_ids.index("A1")] = 0.1
+    monkeypatch.setattr(team_bayes, "posterior", lambda *a, **k: post)
+    sim.run(con, n=200, samples=5, cache_dir=tmp_path)
+    rows = {r[0]: r[1:] for r in con.execute("select team_id, attack, defense, overall from team_strength_bayes").fetchall()}
+    assert "XX" not in rows and len(rows) == 48  # only teams of this tournament
+    assert rows["A1"] == pytest.approx((0.4, 0.1, 0.5))
+    assert rows["B2"] == pytest.approx((-0.2, 0.0, -0.2))
+
+
+def test_bayesian_strength_is_exported_to_the_site():
+    from u17.export import DERIVED_TABLES
+
+    assert "team_strength_bayes" in DERIVED_TABLES

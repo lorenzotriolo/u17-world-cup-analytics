@@ -6,11 +6,11 @@ import { teamIndex, teamStatus } from "../model.js";
 import { placeOf, podium } from "../outcome.js";
 
 page("squadre", async (root) => {
-  const d = await load("teams", "squads", "matches", "team_strength");
+  const d = await load("teams", "squads", "matches", "team_strength_bayes");
   const teams = teamIndex(d.teams, d.squads);
   const status = teamStatus(d.matches, d.teams);
   const pod = podium(d.matches);
-  const strength = new Map(d.team_strength.map((s) => [s.team_id, s.overall]));
+  const strength = new Map(d.team_strength_bayes.map((s) => [s.team_id, s.overall]));
   const list = [...teams.values()].filter((x) => x.code);
 
   const sorters = {

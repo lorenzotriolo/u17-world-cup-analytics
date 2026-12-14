@@ -15,6 +15,7 @@ DERIVED_TABLES = (
     "hidden_gems", "team_style", "team_style_map", "style_trends", "player_metric_post", "meta",
     "sim_odds", "sim_slots", "sim_race", "sim_surprise", "player_splits", "player_share", "player_similar",
     "player_xg", "team_xg", "player_rating", "player_rating_phase", "team_formation", "team_lineup", "team_best_xi",
+    "team_strength_bayes",
 )
 
 

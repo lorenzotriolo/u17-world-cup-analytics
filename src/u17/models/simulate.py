@@ -326,9 +326,18 @@ def _reached(con) -> dict[str, int]:
     return out
 
 
+def _strength(con: duckdb.DuckDBPyConnection, post: team_bayes.Posterior) -> list[dict]:
+    """Posterior mean attack, defence and their sum for the teams of this tournament (the fit also holds other teams)."""
+    ours = {r[0] for r in con.execute("select team_id from teams").fetchall()}
+    att, de = post.att.mean(0), post.de.mean(0)
+    return [dict(team_id=t, attack=float(att[i]), defense=float(de[i]), overall=float(att[i] + de[i]))
+            for i, t in enumerate(post.team_ids) if t in ours]
+
+
 def run(con: duckdb.DuckDBPyConnection, settings=None, cache_dir: Path = Path("data/sim_cache"),
         n: int | None = None, samples: int | None = None) -> dict:
-    """Simulate from every checkpoint and from now; write sim_odds, sim_slots, sim_race, sim_surprise, sim_samples."""
+    """Simulate from every checkpoint and from now; write sim_odds, sim_slots, sim_race, sim_surprise, sim_samples and
+    team_strength_bayes (posterior means of the last fit, the strength table of the paper and of the team pages)."""
     if settings is None:
         from u17.config import load_settings
 
@@ -383,9 +392,10 @@ def run(con: duckdb.DuckDBPyConnection, settings=None, cache_dir: Path = Path("d
         "sim_surprise": dict(team_id=pl.Utf8, expected_stage=pl.Float64, reached_stage=pl.Int32,
                              p_reach_actual=pl.Float64, alive=pl.Boolean),
         "sim_samples": dict(mode=pl.Utf8, i=pl.Int32, payload=pl.Utf8),
+        "team_strength_bayes": dict(team_id=pl.Utf8, attack=pl.Float64, defense=pl.Float64, overall=pl.Float64),
     }
     data = dict(sim_odds=odds, sim_slots=today.slot_shares(), sim_race=race, sim_surprise=surprise,
-                sim_samples=sample_rows)
+                sim_samples=sample_rows, team_strength_bayes=_strength(con, post))
     for t, rows in data.items():
         db.replace(con, t, pl.DataFrame(rows, schema=schemas[t]))
     return {"today": today, **runs}
