@@ -169,15 +169,16 @@ DERIVED_RATES = {
 
 
 def metric_frame(con: duckdb.DuckDBPyConnection, metric: str, roles: list[str], rate: bool,
-                 covariate: str = "weakness") -> pl.DataFrame:
+                 covariate: str = "weakness", keep_match: bool = False) -> pl.DataFrame:
     """One row per player-match for players in `roles`, with minutes and a centered opponent covariate.
 
     covariate="weakness": −defense of the opponent (attacking volume is easier against weak defenses).
     covariate="attack": attack of the opponent (defensive volume grows under pressure from strong attacks).
     The column is called opp_weakness either way; it is what γ multiplies.
+    keep_match keeps the match_id column (the tournament rating weighs matches by stage).
     """
     if metric == SHOT_STOPPING:
-        return shot_stopping_frame(con, roles)
+        return shot_stopping_frame(con, roles, keep_match)
     opp_expr = "-ts.defense" if covariate == "weakness" else "ts.attack"
     # Defensive volume is possession-adjusted: a defender gets chances to defend while the opponent has the ball,
     # so exposure = minutes / 90 × opponent possession / 50 (a team that keeps the ball is not penalised).
@@ -223,10 +224,11 @@ def metric_frame(con: duckdb.DuckDBPyConnection, metric: str, roles: list[str], 
         return df
     # Center the opponent covariate across matches (one value per match-team), not across rows.
     center = df.unique(["match_id", "opp_weakness"])["opp_weakness"].mean()
-    return df.with_columns(pl.col("opp_weakness") - center).drop("match_id")
+    df = df.with_columns(pl.col("opp_weakness") - center)
+    return df if keep_match else df.drop("match_id")
 
 
-def shot_stopping_frame(con: duckdb.DuckDBPyConnection, roles: list[str]) -> pl.DataFrame:
+def shot_stopping_frame(con: duckdb.DuckDBPyConnection, roles: list[str], keep_match: bool = False) -> pl.DataFrame:
     """One row per keeper-match: goals conceded (value) and expected goals (exposure) = sum over the shots on target
     he faced (saved or scored) of P(goal | on target), see on_target_goal_prob. Shot difficulty is in the exposure,
     so the opponent covariate is 0. When two keepers played, the starter takes the shots up to his minutes and the
@@ -257,14 +259,15 @@ def shot_stopping_frame(con: duckdb.DuckDBPyConnection, roles: list[str]) -> pl.
             subs = [k for k in ks if k is not starter]
             ks = [starter] if (minute or 0) <= starter[2] or not subs else [max(subs, key=lambda k: k[2])]
         pid, _, mins = ks[0]
-        r = rows.setdefault((mid, pid), dict(player_id=pid, minutes=float(mins), value=0.0, exposure=0.0))
+        r = rows.setdefault((mid, pid), dict(player_id=pid, match_id=mid, minutes=float(mins), value=0.0, exposure=0.0))
         r["value"] += outcome == "goal"
         r["exposure"] += float(prob)
     role = dict(con.execute(f"select player_id, role from player_roles where role in ({role_list})").fetchall())
     out = [dict(player_id=r["player_id"], role=role[r["player_id"]], minutes=r["minutes"], value=r["value"],
-                opp_weakness=0.0, exposure=r["exposure"]) for r in rows.values() if r["exposure"] > 0]
-    return pl.DataFrame(out, schema=dict(player_id=pl.Utf8, role=pl.Utf8, minutes=pl.Float64, value=pl.Float64,
-                                         opp_weakness=pl.Float64, exposure=pl.Float64)).sort("player_id")
+                opp_weakness=0.0, exposure=r["exposure"], match_id=r["match_id"]) for r in rows.values() if r["exposure"] > 0]
+    df = pl.DataFrame(out, schema=dict(player_id=pl.Utf8, role=pl.Utf8, minutes=pl.Float64, value=pl.Float64,
+                                       opp_weakness=pl.Float64, exposure=pl.Float64, match_id=pl.Utf8)).sort("player_id")
+    return df if keep_match else df.drop("match_id")
 
 
 def run(con: duckdb.DuckDBPyConnection, method: str | None = None, draws_n: int | None = None) -> None:

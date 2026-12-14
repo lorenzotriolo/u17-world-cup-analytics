@@ -1,8 +1,9 @@
 % Report on the U17 World Cup Qatar 2026 analytics project, written as a short paper.
 % Build: tectonic report.tex  (or pdflatex/latexmk, or upload the report/ folder to Overleaf).
-% Chart data: report/csv/*.csv, written by report/make_data.py from the local database.
+% Chart data: report/csv/*, written by report/make_data.py from the local database (the team of the tournament
+% with the site's own code, site/js/outcome.js, so the report and the site always show the same team).
 \documentclass[11pt,a4paper]{article}
-\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -12,13 +13,14 @@
 \usepackage{xcolor}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{pgfplots,pgfplotstable}
-\usepackage{tabularx}
 \usepackage[hidelinks]{hyperref}
 \pgfplotsset{compat=1.18}
 
-\definecolor{now}{HTML}{257DE0}
-\definecolor{pre}{HTML}{9C9C9C}
+\definecolor{now}{HTML}{257DE0}   % blue: Italy, highlighted points
+\definecolor{alt}{HTML}{F47230}   % orange: Spain, attackers
+\definecolor{pre}{HTML}{9C9C9C}   % grey: context
 \definecolor{ink}{HTML}{191919}
+\definecolor{pitch}{HTML}{EAF3EC}
 
 \setlist{itemsep=2pt,topsep=4pt}
 \newcommand{\Pois}{\mathrm{Pois}}
@@ -26,8 +28,18 @@
 \newcommand{\N}{\mathcal N}
 \newcommand{\HN}{\mathcal N^{+}}
 \newcommand{\logit}{\operatorname{logit}}
+\newcommand{\RQ}[1]{\textbf{RQ#1}}
 
-\title{\textbf{Who wins, how they play, who stands out:\\Bayesian team and player models for the U17 World Cup Qatar 2026}}
+% one player of the team of the tournament: \xiplayer(x,y){surname}{team}{rating}, written by make_data.py
+\def\xiplayer(#1,#2)#3#4#5{%
+  \fill[white] (#1,#2) circle (0.44);
+  \fill[now] (#1,#2) circle (0.38);
+  \node[text=white, font=\scriptsize\bfseries] at (#1,#2) {#5};
+  \node[text=ink, font=\footnotesize\bfseries] at (#1,#2-0.68) {#3};
+  \node[text=black!55, font=\scriptsize] at (#1,#2-1.04) {#4};
+}
+
+\title{\textbf{Level or luck?\\[2pt]\large What one U-17 World Cup can tell us about teams and players}}
 \author{Lorenzo Triolo\\{\small Independent study project}}
 \date{{\small December 2026 \quad$\cdot$\quad complete tournament, final included}}
 
@@ -36,189 +48,110 @@
 
 \begin{abstract}
 \noindent
-Youth tournaments are hard to read: every player appears in three to eight matches against opponents of very
-uneven strength, so raw totals mostly measure minutes and fixtures. We build an end-to-end pipeline for the 2026
-FIFA U-17 World Cup (48 teams, all 104 matches, 3{,}005 shots, 1{,}008 players) that answers four questions with
-explicit uncertainty. \emph{Who wins?} A hierarchical Bayesian Poisson model of team attack and defence, informed
-by senior FIFA ranking, U-17 history and club quality and refitted after every round, drove 20{,}000 simulations of
-the remaining bracket throughout the tournament. Italy won it, beating Spain 3--1 in the final: the model gave Italy
-5.9\% before kick-off (fifth favourite) and 41\% before the final, against Spain's 13.0\% and 59\%. \emph{How do
-teams play?} Seven match statistics, a principal component map and a Gaussian mixture separate six style families;
-the four semi-finalists kept the ball more (53\% against 49\%) and shot more (17 against 14 shots per match).
-\emph{Which players stand out?} Every metric is shrunk towards the role average through a hierarchical model
-adjusted for opponent strength and possession, and goalkeepers are rated by goals prevented; scores come with 90\%
-intervals and the probability of ranking in the role's top 20\%, and each player is linked to the five most similar
-profiles in his role. The model's team of the tournament mixes three finalists with players from Tanzania,
-Australia, Mali, Colombia, Belgium and Greece. Combining scores with an under-the-radar index yields 27 ``hidden
-gems'', 15 of them from African teams. \emph{Who is young for the age band?} 79\% of the players were born in the
-first eligible year and, within 2009, first-quarter births outnumber fourth-quarter births 2.7 to 1; once selected,
-however, younger players score almost as well, and the highest-rated player of the tournament, Tanzanian midfielder
-Issa Chole, was born in 2010. The pipeline was rerun after every matchday; the figures reported here describe the
-complete tournament.
+A youth World Cup lasts a month: each player appears in three to eight matches, against opponents of very uneven
+strength. We ask \emph{how much of what such a tournament shows, about teams and about players, reflects underlying
+level rather than chance and context}. Using public event data for the 2026 FIFA U-17 World Cup in Qatar (48 teams,
+all 104 matches, 3{,}005 shots, 1{,}008 players), we read the same matches in two ways: Bayesian models of
+\emph{level}, which shrink every estimate towards what is expected and carry their uncertainty, and a description
+of \emph{what happened}. For teams, a hierarchical Poisson model refitted after every round ranks the champions,
+Italy, only third, behind Brazil and Spain; Italy started as fifth favourite (5.9\%), reached the final at 41\% and
+beat Spain 3--1. For players, the two readings agree well (rank correlation 0.86 over 534 players with at least
+180 minutes), but only ten of the twenty best players overlap: the gap is goals, which over so few matches are
+hard to tell from chance. The team of the tournament, built from the descriptive rating with at most three players
+per nation and one per nation in each role, has four players from the two finalists and three from Mali. Finally,
+79\% of the players were born in the first eligible year, yet younger players perform almost as well once
+selected. One tournament shows clearly who played well; it ranks teams and players only within wide intervals.
 \end{abstract}
 
 \section{Introduction}
 
-A U-17 World Cup is the first global stage for most of its players, and it is watched closely by clubs. It is
-also a statistical trap. A midfielder who plays three matches against the weakest teams of a group can finish
-with better totals than one who plays five against the favourites; a goalkeeper behind a leaky defence collects
-saves because he is busy, not because he is good; and a single good afternoon can put a player at the top of a
-leaderboard built on 90 minutes.
+A U-17 World Cup is the first global stage for most of its players, and clubs watch it closely. It is also a
+statistical trap. A midfielder who plays three matches against the weakest teams of a group can finish with better
+totals than one who plays five against the favourites; a goalkeeper behind a leaky defence collects saves because
+he is busy; a single good afternoon can put a player at the top of a leaderboard built on 90 minutes; and a
+knockout tie can turn on a penalty shoot-out. This paper asks one question:
 
-This project set out to read the tournament the way a careful analyst would, but systematically. The aims were:
-\begin{enumerate}[label=(\roman*)]
-\item estimate team strength and the probability of each outcome of the tournament, updated after every round;
-\item describe how teams play and group them into style families;
-\item rate players fairly, correcting for minutes, opponents and team context, say how sure each rating is, and
-find the players each one resembles most;
-\item find strong performers who come from less visible nations or clubs (``hidden gems''), and measure the
-relative age effect among the squads.
+\begin{quote}\itshape
+How much of what a single youth tournament shows, about teams and players, reflects underlying level rather than
+chance and context?
+\end{quote}
+
+\noindent It is answered in three parts:
+\begin{enumerate}[label=\RQ{\arabic*}, leftmargin=3.2em]
+\item \emph{Teams.} Did the strongest team win, and how far did the forecast move as results came in?
+\item \emph{Players.} Does a description of what players did agree with an estimate of how good they are, and
+where does it not?
+\item \emph{Selection.} Who reaches the tournament at all? We look at relative age, and at strong players from less
+visible nations and clubs.
 \end{enumerate}
-The result is a product rather than a one-off analysis: a pipeline that, after every matchday, collects the new
-matches, refits every model and republishes a website in Italian, English and Spanish, where every number has a
-short explanation. This report describes the models and what they show now that the tournament is over, from
-the odds before kick-off to the final. The guiding principle throughout is that an estimate
-without its uncertainty is not a result: with so few matches, the intervals are part of the answer.
+The work is also a product: after every matchday a pipeline collected the new matches, refitted every model and
+republished a website in Italian, English and Spanish. The figures below describe the complete tournament.
 
 \section{Data}
 
-\paragraph{Sources.} Line-ups, positions and player and team match statistics come from FotMob; shot maps (coordinates,
-body part, situation) and the pre-tournament results of the qualified teams from SofaScore; senior FIFA ranking and
-U-17 World Cup history from Transfermarkt; club, club country and height of every player from the official FIFA
-squad list. Everything is stored in a DuckDB database that grew with each matchday; the models are written in
-Python with PyMC, scikit-learn and NumPy.
-
-\paragraph{Coverage.} The database holds the 48 teams and all 104 matches (72 in the group stage, 16 in the round
-of 32, 8 in the round of 16, 4 quarter-finals, 2 semi-finals, the third-place match and the final) with 356 goals
-(3.42 per match), 3{,}005 shots with coordinates, 1{,}008 players, 919 of whom have enough minutes for a
-performance score, and 882 pre-tournament results. Players are matched across sources by name and, when names
-differ in spelling, by team, shirt number and at least one shared name. Minutes played come from the match pages;
-when a page was read before its statistics were final, they were rebuilt from the line-up (substitution times and
-red cards), which matches the final figure within one minute for 99.9\% of the players, and the page was read
-again once complete.
-
-\paragraph{Roles.} Each player gets one of six roles (goalkeeper, centre-back, full-back, central midfielder,
-winger or attacking midfielder, striker) from his pitch position in the line-ups: the role in which he played the
-most minutes. Roles matter because each one is judged on its own metrics.
-
-\paragraph{Players.} Players are named as in the public line-ups and the official squad list, with their national team
-and club. They are 16 and 17 years old: their full dates of birth are not reported, only the birth year and
-quarter that the relative age analysis needs.
+Line-ups, positions and player and team match statistics come from FotMob; shot maps and the pre-tournament results
+of the qualified teams from SofaScore; senior FIFA ranking and U-17 World Cup history from Transfermarkt; club and
+club country of every player from the official FIFA squad list. The database (DuckDB) holds the 48 teams and all
+104 matches (72 group matches, 31 knockout matches and the third-place match) with 356 goals (3.42 per match),
+3{,}005 shots with coordinates, 1{,}008 players and 882 pre-tournament results. Each player gets one of six roles
+(goalkeeper, centre-back, full-back, central midfielder, winger or attacking midfielder, striker): the position in
+which he played the most minutes. Players are 16 and 17 years old: they are named with team and club, as in the
+public line-ups, but their dates of birth are not reported, only the birth year and quarter that the relative age
+analysis needs.
 
 \section{Methods}
 
-\subsection{Team strength}
+\subsection{Team strength and tournament simulation}
 
-Goals are modelled as independent Poisson counts on a neutral venue, in the tradition of
-Maher~\cite{maher} and Dixon and Coles~\cite{dixoncoles}, with a hierarchical structure as in Baio and
-Blangiardo~\cite{baio}. For a match between home team $h$ and away team $a$,
+Goals follow independent Poisson counts on a neutral venue, in the tradition of Maher~\cite{maher} and Dixon and
+Coles~\cite{dixoncoles}, with a hierarchical structure as in Baio and Blangiardo~\cite{baio}:
 \begin{equation}
 y_h \sim \Pois(\lambda_h),\quad y_a \sim \Pois(\lambda_a),\qquad
 \log\lambda_h = \mu + \alpha_h - \delta_a,\quad \log\lambda_a = \mu + \alpha_a - \delta_h ,
 \end{equation}
-where $\alpha_i$ is attack and $\delta_i$ defence (higher means concedes less). Instead of shrinking every team
-towards the same mean, attack and defence are centred on what is known before a ball is kicked:
-\begin{equation}
-\alpha_i = X_i^{\top} w_\alpha + \sigma_\alpha z_i, \qquad \delta_i = X_i^{\top} w_\delta + \sigma_\delta z'_i ,
-\end{equation}
-with $X_i$ three standardised covariates: $-\log$ of the senior FIFA ranking, number of past U-17 World Cup
-appearances, and the share of the squad playing in a top academy (from the FIFA squad list). The priors are
-weakly informative:
-\begin{equation}
-\mu \sim \N(\log 1.3,\ 0.5^2),\qquad w_\alpha, w_\delta \sim \N(0,\ 0.5^2),\qquad
-\sigma_\alpha,\sigma_\delta \sim \HN(0.5),\qquad z_i, z'_i \sim \N(0,1).
-\end{equation}
-The weights $w$ are learnt, so the data decide how much ranking, history and clubs matter.
+with $\alpha_i$ attack and $\delta_i$ defence. Instead of shrinking every team to the same mean, both are centred on
+what is known before a ball is kicked, $\alpha_i = X_i^{\top} w_\alpha + \sigma_\alpha z_i$ and $\delta_i =
+X_i^{\top} w_\delta + \sigma_\delta z'_i$, where $X_i$ holds $-\log$ senior FIFA ranking, past U-17 appearances and
+the share of the squad in a top academy. Priors are weakly informative ($\mu \sim \N(\log 1.3, 0.5^2)$, $w \sim
+\N(0, 0.5^2)$, $\sigma \sim \HN(0.5)$), so the data decide how much each covariate matters. Pre-tournament matches
+enter the likelihood with weight $0.5^{t/12}$ ($t$ in months), halved for friendlies.
 
-\paragraph{Weighted likelihood.} Pre-tournament results are informative but age quickly in youth football. Each
-match enters the log likelihood with weight
-\begin{equation}
-\omega_k = 0.5^{\,t_k/12}\times\begin{cases}0.5 & \text{friendly or other youth match}\\ 1 & \text{competitive}\end{cases}
-\end{equation}
-where $t_k$ is its age in months (a 12-month half-life); tournament matches have $\omega_k=1$. The contribution of
-match $k$ is $\omega_k\,[\,y\log\lambda-\lambda\,]$ for each side.
+The model is refitted from scratch after every round on everything played so far, the batch form of Bayesian
+updating~\cite{bda}: covariates dominate early, results take over later. Sampling uses NUTS~\cite{nuts} (2 chains of
+1{,}000 draws). Each checkpoint then plays the rest of the tournament 20{,}000 times, one posterior draw per
+simulated tournament, with FIFA's group tiebreakers, the best third-placed teams and penalties as a coin flip, so
+that uncertainty about strength widens the outcome probabilities.
 
-\paragraph{Updating.} The model is refitted from scratch at each checkpoint (before kick-off, after each group
-matchday and after each knockout round) on all matches played up to that moment. This is the batch form of
-Bayesian updating~\cite{bda}: the posterior after round $r$ is the prior times the likelihood of everything seen
-so far, so the covariates dominate early and the results take over as they accumulate. Past checkpoints are
-cached, which is what makes the odds history in Section~\ref{sec:sim} possible. Sampling uses NUTS~\cite{nuts}
-(2 chains of 1{,}000 draws after tuning, fixed seed). A backtest over the checkpoints compared goals with blends
-of goals and expected goals as the response: real goals predicted the next round better, so goals were kept.
+\subsection{Player level: hierarchical shrinkage}
 
-\subsection{Tournament simulation}
-
-Each of 20{,}000 simulated tournaments takes one posterior draw ($s \bmod D$, with $D$ = 2{,}000 draws) and plays
-every remaining fixture by sampling Poisson goals. Group tables use FIFA's tiebreakers, the eight best
-third-placed teams are placed in the round-of-32 slots, and a knockout match level after 90 minutes is decided
-on penalties, treated as a coin flip. Using one draw per tournament carries parameter uncertainty into the
-outcome probabilities, so a team whose strength is poorly known gets wider, not just shifted, odds.
-
-\subsection{Expected goals}
-
-The probability that a shot is scored is a logistic regression,
-\begin{equation}
-P(\text{goal}\mid x) = \logit^{-1}(\beta_0 + \beta^{\top} x),
-\end{equation}
-with $x$ = distance and angle to goal, header, set piece, direct free kick and fast break, standardised. The
-$L_2$ penalty is chosen from a grid by 10-fold cross-validation \emph{grouped by match}, so that shots from the
-same match never sit on both sides of a split. Penalties are fixed at 0.76; shoot-outs and own goals are excluded.
-
-\subsection{Player metrics: hierarchical shrinkage}
-
-Each metric of each role (for instance interceptions for centre-backs, chances created for wingers) has its own
+Expected goals come from a logistic regression on distance, angle, header, set piece, free kick and fast break,
+with the penalty chosen by 10-fold cross-validation grouped by match. Then each metric of each role has its own
 hierarchical model, in the spirit of Efron and Morris~\cite{efronmorris}. For a count $y_{ik}$ of player $i$ in
 match $k$,
 \begin{equation}
-y_{ik} \sim \Pois\!\big(E_{ik}\,e^{\eta_{ik}}\big),\qquad \eta_{ik} = \mu_r + \sigma_r z_i + \gamma\,o_k ,
+y_{ik} \sim \Pois\!\big(E_{ik}\,e^{\eta_{ik}}\big),\qquad \eta_{ik} = \mu_r + \sigma_r z_i + \gamma\,o_k ,\qquad
+z_i \sim \N(0,1),\ \sigma_r \sim \HN(0.5),
 \end{equation}
-and for a success rate (passes completed, duels won) $y_{ik} \sim \Bin(n_{ik}, \logit^{-1}\eta_{ik})$ with the same
-linear predictor. The priors are
-\begin{equation}
-z_i \sim \N(0,1),\qquad \mu_r \sim \N(\hat\mu_r,\ 1),\qquad \sigma_r \sim \HN(0.5),\qquad \gamma \sim \N(0,\ 0.5^2),
-\end{equation}
-where $\hat\mu_r$ is the empirical log rate of the role. A player with few minutes has little likelihood, so his
-$z_i$ stays near zero and his estimate near the role average; this is what stops a single match from making a
-star.
+and success rates (passes, duels) use a binomial with the same predictor. A player with few minutes has little
+likelihood, so his estimate stays near the role average: a single match does not make a star. Three corrections
+came from comparing the first rankings with football sense:
+\begin{itemize}
+\item \emph{Exposure.} $E_{ik}$ is minutes/90, multiplied for defensive volume (tackles, interceptions,
+clearances, recoveries) by $(100-\text{possession}_k)/50$, so defenders of teams that keep the ball are not
+penalised for defending less often.
+\item \emph{Opponent.} $o_k$ is the opponent's defensive weakness for attacking metrics and its attacking strength
+for defensive ones; values are reported at $o_k=0$, an average opponent.
+\item \emph{Goalkeepers.} Rated first on saves, the best keepers all played for weak teams. The final model compares
+goals conceded with the goals expected from the shots on target faced (xG recalibrated on target): goals prevented
+$= 1 - e^{\theta_i}$. The correlation between keeper score and team strength fell from 0.42 to 0.12.
+\end{itemize}
+For each posterior draw, each metric is $z$-scored across the role and the \emph{role score} is the weighted mean
+with the weights of Table~\ref{tab:weights}. We report its posterior mean, a 90\% interval and $P(\text{top
+}20\%)$, the share of draws in which the player ranks in the top fifth of his role.
 
-\paragraph{Exposure.} For counts $E_{ik}$ is minutes/90. Defensive volume (tackles, interceptions, clearances,
-recoveries, aerial duels, keeper claims) depends on how much the opponent has the ball, so for those metrics
-\begin{equation}
-E_{ik} = \frac{\text{minutes}_{ik}}{90}\cdot\frac{100-\text{own possession}_k}{50},
-\end{equation}
-and a defender of a team that keeps the ball is not penalised for defending less often.
-
-\paragraph{Opponent adjustment.} $o_k$ describes the opponent: its defensive weakness for attacking metrics and its
-attacking strength for defensive ones. It comes from a fast penalised fit of the same Poisson model on tournament
-matches, which shrinks attack and defence towards $0.3$ times the standardised $-\log$ FIFA ranking with a ridge
-of 2. All values are reported at $o_k=0$, an average opponent.
-
-\paragraph{Goalkeepers: goals prevented.} A first version rated keepers on saves and save rate. Its top keepers
-all played for weak teams: they were rewarded for being busy. The final model compares goals conceded with the
-goals expected from the shots on target faced. Because xG is fitted on all shots, it is first recalibrated on
-shots on target,
-\begin{equation}
-p_s = \logit^{-1}\!\big(a + b\,\logit\,\mathrm{xG}_s\big),
-\end{equation}
-then $G_{ik} \sim \Pois(E_{ik}\,e^{\theta_i})$ with $E_{ik} = \sum_{s} p_s$ over the shots on target faced, and
-$\theta_i$ hierarchical as above. The keeper's value is goals prevented $= 1 - e^{\theta_i}$: $+10\%$ means 10\%
-fewer goals than expected. The correlation between keeper score and team strength fell from 0.42 to 0.12.
-
-\subsection{Role score and uncertainty}
-
-For each posterior draw $d$, each metric of the role is converted to a $z$-score across the players of that role,
-and the role score is the weighted mean
-\begin{equation}
-S_i^{(d)} = \frac{\sum_m w_{rm}\, z_{im}^{(d)}}{\sum_m w_{rm}} ,
-\end{equation}
-with weights set per role (Table~\ref{tab:weights}). The reported score is the posterior mean of $S_i$, with a
-90\% interval from the 5th and 95th percentiles, and $P(\text{top }20\%)$ is the share of draws in which the
-player ranks in the top fifth of his role. Because the ranking is recomputed in every draw, a player with a high
-but uncertain score gets a lower $P(\text{top }20\%)$ than one with the same score and more minutes.
-
-\begin{table}[h]
+\begin{table}[tbp]
 \centering\small
-\begin{tabular}{lp{11.8cm}}
+\begin{tabular}{lp{11.6cm}}
 \toprule
 Role & Metrics (weight) \\
 \midrule
@@ -226,8 +159,8 @@ Goalkeeper & goals prevented (2), high claims (0.5), sweeper actions (0.5) \\
 Centre-back & aerial duels won, interceptions, pass accuracy (1); clearances, accurate long balls (0.5) \\
 Full-back & passes into the final third, tackles (1); accurate crosses, interceptions, chances created (0.5) \\
 Central midfielder & pass accuracy, passes into the final third, recoveries (1); interceptions, chances created (0.5) \\
-Winger / att.\ mid. & chances created (1.5); big chances created, assists, dribbles (1); xG (0.75); \\
- & passes into the final third, shots (0.5) \\
+Winger / att.\ mid. & chances created (1.5); big chances created, assists, dribbles (1); xG (0.75); passes into
+the final third, shots (0.5) \\
 Striker & xG, goals, shots, shots on target, touches in the box (1); dribbles (0.5) \\
 \bottomrule
 \end{tabular}
@@ -235,78 +168,58 @@ Striker & xG, goals, shots, shots on target, touches in the box (1); dribbles (0
 \label{tab:weights}
 \end{table}
 
-\subsection{Scouting context}
+\subsection{What happened: the tournament rating}
+\label{sec:rating}
 
-Two descriptive layers sit next to the score on every player page. \emph{Opponent split}: per-90 production against
-the stronger and the weaker half of the field (by team strength), which shows where the numbers came from.
-\emph{Team share}: the player's share of his team's shots, chances, box touches, goals and assists in the matches he
-played, which separates a player who carries his team from one who benefits from it.
-
-\subsection{Similar players}
-
-Every player page also lists the five players he resembles most, a common tool in scouting to place an unknown
-player next to familiar ones. Within each role, a player is described by the vector of the metrics that define the
-role (Table~\ref{tab:weights}), using the shrunk estimates at an average opponent rather than the raw totals, so that
-profiles built on 60 minutes are not matched on noise. Each metric is standardised across the players of the role,
+For rare events the shrinkage is almost total. Across strikers, goal counts are barely more dispersed than Poisson
+counts with a common rate (Pearson dispersion 1.11), so the estimated goals per 90 differ by a standard deviation of
+only 0.016, against 1.27 for touches in the box. That is a fair statement about level, but not a description of the
+tournament: the top scorer rates as an average winger. A second, descriptive measure adds two matches of
+role-average production to each player's totals,
 \begin{equation}
-u_{im} = \frac{\hat x_{im} - \bar x_{m}}{s_m},
+\tilde x_{im} = \frac{Y_{im} + K\,\bar r_m}{E_{im} + K},\qquad K = 2,
 \end{equation}
-and the similarity of players $i$ and $j$ is the cosine of their vectors,
+and averages two halves, per-90 production $\tilde x$ and totals $Y$, each $z$-scored across the role's players
+with at least 180 minutes:
 \begin{equation}
-\mathrm{sim}(i,j) = \frac{u_i^{\top} u_j}{\lVert u_i\rVert\,\lVert u_j\rVert} \in [-1, 1].
+R_i = \tfrac12\,\frac{\sum_m w'_{rm}\, z(\tilde x_{im})}{\sum_m w'_{rm}} + \tfrac12\,\frac{\sum_m w'_{rm}\,
+z(Y_{im})}{\sum_m w'_{rm}} .
 \end{equation}
-The cosine compares the \emph{shape} of a profile, the mix of strengths and weaknesses, not its level: a modest player
-can resemble a star in the way he plays while doing everything less. Only players with at least 90 minutes are
-proposed as matches.
+The weights $w'$ add output for attackers (goals 2 and assists 1 for strikers, goals and assists 1.5 for wingers).
+Knockout matches weigh 0.1 more per round, up to 1.5 for the final: what was done in the decisive matches counts a
+little more, but not enough to fill the top with semi-finalists. There is no opponent adjustment: $R_i$
+describes what happened. The same rating on one phase alone (the group stage or the knockout matches, at least 90
+minutes in that phase) shows how performances changed over the month.
 
-\subsection{Under-the-radar index and hidden gems}
+\paragraph{Team of the tournament.} Players are taken in order of $R_i$ (ties to two decimals by minutes) and each
+fills the first free place of his role in the formation, under two rules: a nation places at most three players,
+and at most one in each group of the formation (the two centre-backs, the two full-backs, the midfielders, the two
+wingers and the two strikers come from different nations). The playmaker behind the strikers is drawn from the same
+pool as the wingers. The website draws the team in six formations (4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 3-4-3, 3-4-1-2),
+for the whole tournament and for each phase, and one team per continent (Asia and Oceania together).
 
-Each player gets an under-the-radar index $R_i \in [0,1]$ (0 = closely followed, 1 = almost unknown), a weighted
-mean of three parts:
-\begin{equation}
-R_i = 0.4\,\text{nation}_i + 0.4\,\text{club}_i + 0.2\,\text{media}_i .
-\end{equation}
-\emph{Nation} averages the percentile of the senior FIFA ranking among the 48 teams and one minus the percentile
-of past U-17 appearances; \emph{club} is $(\text{tier}-1)/4$, with tier 1--5 from a list of major academies or, failing
-that, from the football level of the club's country; \emph{media} is one minus the percentile of followers on
-SofaScore. Unknown parts count as 0.5 (0.75 for an unknown club). Transfermarkt is deliberately left out: it
-covers mostly players in the big leagues, so its gaps are not random. A player is a \emph{hidden gem} if
-\begin{equation}
-\text{minutes} \ge 90,\qquad P(\text{top }20\%) \ge 0.5,\qquad R_i \ge 0.6 .
-\end{equation}
+\subsection{Selection: relative age and hidden gems}
 
-\subsection{Playing styles}
-
-Each team is described by the match averages of seven FotMob statistics: possession, share of long balls among
-passes, territory (share of passes in the opposition half), shots, share of shots from inside the box, accurate
-crosses, and tackles plus interceptions per 10 points of opponent possession (a pressing proxy). After
-standardisation, a two-component PCA draws the style map, and a Gaussian mixture with diagonal covariances groups
-the teams; the number of families $k \in \{3,\dots,6\}$ is chosen by BIC~\cite{bic}.
-
-\subsection{Relative age}
-
-Players born on or after 1 January 2009 were eligible, so squads mix 2009, 2010 and a few 2011 births. Age is
-counted in quarters from that cut-off (quarter 1 = January--March 2009). The classic test is run inside each birth
-year, the only place where 25\% per quarter is the right baseline: a $\chi^2$ test against uniform quarters and the
-ratio of first- to fourth-quarter births~\cite{musch}. The link with performance is a linear fit of the role score
-on months after the cut-off, for players with at least 90 minutes. Shares carry 90\% Wilson intervals.
+Players born on or after 1 January 2009 were eligible. Age is counted in quarters from that cut-off, and the classic
+test of the relative age effect~\cite{musch} is run inside each birth year, the only place where 25\% per quarter is
+the right baseline. To find strong players from less visible backgrounds, each player gets an under-the-radar index
+$U_i = 0.4\,\text{nation}_i + 0.4\,\text{club}_i + 0.2\,\text{media}_i \in [0,1]$, from the percentiles of senior
+FIFA ranking and U-17 history, the tier of his club and his followers on SofaScore. A \emph{hidden gem} has at least
+90 minutes, $P(\text{top }20\%) \ge 0.5$ and $U_i \ge 0.6$. Team styles, finally, come from seven match statistics
+(possession, long balls, territory, shots, box shots, crosses, pressing), a PCA map and a Gaussian mixture whose
+number of families is chosen by BIC~\cite{bic}.
 
 \section{Results}
 
-All results refer to the complete tournament, final included. Every table and figure below is produced by the
-same pipeline that ran after each matchday.
+\subsection{\RQ1: did the strongest team win?}
 
-\subsection{Team strength}
+No. Table~\ref{tab:strength} compares the posterior before kick-off with the final one. Italy rises from 1.09 to
+1.51, the largest gain among the leading teams, but stays third behind Brazil (1.79), who went out in the
+quarter-finals against Italy on penalties after a goalless draw, and Spain (1.72), whose estimate fell from 1.83 after
+the 1--3 final. The intervals of the top four overlap widely: a knockout run of five matches, two of them decided on
+penalties, cannot separate them. On the scale of the table, a difference of 0.69 means twice as many goals expected.
 
-Table~\ref{tab:strength} compares the posterior before kick-off with the final one. Winning the tournament and
-being the strongest team are not the same thing: the model ranks Italy third (1.51, up from 1.09 before kick-off,
-the largest rise among the leading teams), behind Brazil (1.79), who went out in the quarter-finals against Italy
-on penalties after a goalless draw, and Spain (1.72), whose estimate fell from 1.83 after the 1--3 final. Senegal,
-third in the tournament, climbed from 0.84 to 1.22. A knockout run of five matches, two of them decided on
-penalties, is too short to separate teams whose intervals overlap this much. The posterior mean of $e^\mu$, the
-scoring rate of an average team, is 1.77 goals.
-
-\begin{table}[h]
+\begin{table}[tbp]
 \centering\small
 \begin{tabular}{lrrrc@{\qquad}lr}
 \toprule
@@ -316,259 +229,175 @@ Team & Attack & Defence & Overall & 90\% interval & Team & Overall \\
 \midrule
 Brazil    & 0.46 & 1.32 & 1.79 & 1.26 to 2.36 & Spain     & 1.42 \\
 Spain     & 0.64 & 1.08 & 1.72 & 1.28 to 2.18 & Brazil    & 1.32 \\
-Italy     & 0.54 & 0.98 & 1.51 & 1.11 to 1.94 & France    & 1.29 \\
+\textbf{Italy} & 0.54 & 0.98 & \textbf{1.51} & 1.11 to 1.94 & France    & 1.29 \\
 France    & 0.32 & 1.04 & 1.36 & 0.94 to 1.79 & Belgium   & 1.15 \\
 Senegal   & 0.14 & 1.08 & 1.22 & 0.72 to 1.76 & Italy     & 1.09 \\
 Belgium   & 0.43 & 0.77 & 1.21 & 0.77 to 1.64 & Colombia  & 1.09 \\
 Colombia  & 0.08 & 1.00 & 1.08 & 0.62 to 1.57 & Egypt     & 0.99 \\
 Japan     & 0.31 & 0.69 & 1.00 & 0.56 to 1.47 & Senegal   & 0.84 \\
-Egypt     & 0.40 & 0.59 & 0.99 & 0.53 to 1.44 & Morocco   & 0.83 \\
-Mali      & 0.23 & 0.67 & 0.90 & 0.42 to 1.42 & Argentina & 0.78 \\
 \bottomrule
 \end{tabular}
-\caption{Posterior team strength on the log-goal scale (overall = attack + defence; 0 is the average of all teams
-in the model). In a match between two teams whose overall strength differs by 0.69, the stronger one is expected
-to score twice as many goals as the weaker one.}
+\caption{Posterior team strength on the log-goal scale (overall = attack + defence; 0 is the average team).}
 \label{tab:strength}
 \end{table}
 
-\subsection{Title odds and outcome}
-\label{sec:sim}
+The forecast moved as the results came in (Figure~\ref{fig:race}). Spain led throughout, from 13.0\% before
+kick-off to 59.0\% before the final. Italy, fifth favourite at 5.9\%, stayed below 11\% until the round of 16 and
+then doubled at each round: 21.8\% after the quarter-finals, 41.0\% before the final. A 59--41 final is close to an
+even match, and the less likely side won 3--1. Senegal beat France 1--0 for third place. Against pre-tournament
+expectations the largest overachievers were Italy (3.8 rounds further than expected), Senegal (2.2) and Spain (2.1);
+Vietnam, Romania, Cameroon and Tanzania went out in the group stage while expected to pass it.
 
-Italy won the tournament, beating Spain 3--1 in the final on 13 December; Senegal took third place, beating France
-1--0. In the semi-finals Spain had beaten Senegal on penalties after a goalless draw and Italy had beaten France
-3--0. Figure~\ref{fig:odds} and Table~\ref{tab:odds} follow the four semi-finalists. Italy was the fifth favourite
-before kick-off (5.9\%) and its odds grew at every round: 10.4\% after the round of 16, 21.8\% after the
-quarter-finals and 41.0\% before the final. Spain, the favourite throughout, went from 13.0\% to 59.0\% before
-losing the final. A 59--41 forecast for the final was close to an even match, and the less likely side won: one
-match cannot confirm or refute a probability, which is why the model is better judged on the whole tournament.
-Against pre-tournament expectations, the biggest overachievers were Italy (champions, 3.8 rounds further than
-expected), Senegal (semi-finals, 2.2) and Spain (final, 2.1), followed by Mali, France and Argentina (1.4 to 1.5
-rounds); the biggest disappointments were Vietnam, Romania, Cameroon and Tanzania, out in the group stage while
-expected to pass it, and Egypt, out in the round of 32.
-
-\begin{figure}[h]
+\begin{figure}[tbp]
 \centering
-\pgfplotstableread[col sep=comma]{csv/title_odds.csv}\odds
+\pgfplotstableread[col sep=comma]{csv/title_race.csv}\race
 \begin{tikzpicture}
-\begin{axis}[width=0.78\textwidth, height=3.4cm, xmin=0, xmax=70, axis x line*=bottom, axis y line*=left,
-  ytick=data, yticklabels from table={\odds}{team}, y tick label style={font=\small},
-  x tick label style={font=\footnotesize}, xlabel={\small title probability (\%)},
-  xmajorgrids, grid style={black!10}, major tick length=0pt, enlarge y limits=0.08,
-  legend style={draw=none, font=\footnotesize, at={(0.98,0.04)}, anchor=south east, legend columns=1}]
-  \addplot[only marks, mark=*, mark size=2.2pt, color=pre,
-    error bars/.cd, x dir=plus, x explicit, error mark=none, error bar style={black!25, line width=1.2pt}]
-    table[x=pre, y expr=\coordindex, x error expr=\thisrow{now}-\thisrow{pre}]{\odds};
-  \addlegendentry{before kick-off}
-  \addplot[only marks, mark=*, mark size=2.6pt, color=now, nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
-    point meta=x, every node near coord/.style={font=\scriptsize, color=ink, anchor=west, xshift=2pt}]
-    table[x=now, y expr=\coordindex]{\odds};
-  \addlegendentry{before the final}
+\begin{axis}[width=0.9\textwidth, height=6.2cm, xmin=-0.2, xmax=7.9, ymin=0, ymax=65,
+  restrict x to domain=0:7, axis x line*=bottom, axis y line*=left,
+  xtick={0,...,7}, xticklabels={start, MD1, MD2, MD3, R32, R16, QF, SF},
+  x tick label style={font=\footnotesize}, y tick label style={font=\footnotesize},
+  ylabel={\small title probability (\%)}, ymajorgrids, grid style={black!8}, major tick length=0pt,
+  legend style={draw=none, font=\footnotesize, at={(0.02,0.98)}, anchor=north west, fill=none},
+  legend cell align=left]
+  \addplot[pre, line width=0.9pt, densely dashed, mark=*, mark size=1.2pt] table[x=step, y=Brazil]{\race};
+  \addlegendentry{Brazil (out in QF)}
+  \addplot[pre, line width=0.9pt, densely dotted, mark=*, mark size=1.2pt] table[x=step, y=France]{\race};
+  \addlegendentry{France (4th)}
+  \addplot[pre, line width=0.9pt, dashdotted, mark=*, mark size=1.2pt] table[x=step, y=Senegal]{\race};
+  \addlegendentry{Senegal (3rd)}
+  \addplot[alt, line width=1.8pt, mark=*, mark size=1.8pt] table[x=step, y=Spain]{\race};
+  \addlegendentry{Spain (runner-up)}
+  \addplot[now, line width=1.8pt, mark=*, mark size=1.8pt] table[x=step, y=Italy]{\race};
+  \addlegendentry{Italy (champions)}
+  \node[font=\scriptsize\bfseries, text=ink, anchor=west] at (axis cs:7.1,59.0) {Spain 59\%};
+  \node[font=\scriptsize\bfseries, text=ink, anchor=west] at (axis cs:7.1,41.0) {Italy 41\%};
+  \node[font=\scriptsize, text=black!60, anchor=north] at (axis cs:0,5.4) {5.9\%};
 \end{axis}
 \end{tikzpicture}
-\caption{Title probability of the two finalists before kick-off (grey) and before the final (blue), from 20{,}000
-simulated tournaments each. Italy won the final 3--1.}
-\label{fig:odds}
+\caption{Title probability of the four semi-finalists and Brazil after each round (MD = group matchday), from
+20{,}000 simulated tournaments per checkpoint. The last point is the forecast before the final, which Italy won 3--1.}
+\label{fig:race}
 \end{figure}
 
-\begin{table}[h]
-\centering\small
-\begin{tabular}{lcrrrr}
-\toprule
-Team & Final place & Before the final & After quarter-finals & After round of 16 & Before kick-off \\
-\midrule
-Italy     & 1st & 41.0 & 21.8 & 10.4 &  5.9 \\
-Spain     & 2nd & 59.0 & 39.4 & 31.2 & 13.0 \\
-Senegal   & 3rd &  --  & 13.8 &  9.4 &  3.5 \\
-France    & 4th &  --  & 25.0 & 14.5 &  8.8 \\
-\bottomrule
-\end{tabular}
-\caption{Final place and title probability (\%) of the four semi-finalists at four checkpoints.}
-\label{tab:odds}
-\end{table}
+How the semi-finalists played is consistent with level more than with a single style. They averaged 53\%
+possession and 17.2 shots per match, against 49\% and 13.9 for the other teams, and took 65\% of their shots from
+inside the box against 56\%. Yet they belong to two different style families: Italy, Senegal and France to the large
+family that plays more in the opposition half, Spain to a smaller one, with Brazil and Mali, that pushes possession,
+shots and pressing much further. With so few matches the number of families moved between five and six from one
+round to the next, so families are best read as regions of the style map.
 
-\subsection{Expected goals}
+\subsection{\RQ2: does what players did reflect how good they are?}
 
-On 2{,}964 non-penalty shots (318 goals) the cross-validated model reaches a log loss of 0.286 against 0.341 for a
-constant scoring rate, a 16\% improvement, with a Brier score of 0.083. The selected penalty ($C=0.3$) is moderate:
-with this many shots, the effect of shot geometry is estimated reliably.
+Mostly, and the exceptions are instructive. Figure~\ref{fig:level} places the 534 players with at least 180 minutes
+on both measures. The rank correlation is 0.86; within roles it goes from 0.80 for goalkeepers and 0.83 for strikers
+and wingers to 0.90--0.93 for defenders and central midfielders, whose metrics (passes, recoveries, duels) are
+frequent and so carry more information per match. At the top the two lists part: only ten players are in the
+twenty best of both.
 
-\subsection{Playing styles}
+\begin{figure}[tbp]
+\centering
+\pgfplotstableread[col sep=comma]{csv/level_rating.csv}\lr
+\begin{tikzpicture}[gemlabel/.style={font=\scriptsize, inner sep=2pt, text=ink}]
+\begin{axis}[width=0.86\textwidth, height=8cm, xmin=-1.05, xmax=1.7, ymin=-2.4, ymax=2.9,
+  axis x line*=bottom, axis y line*=left, x tick label style={font=\footnotesize},
+  y tick label style={font=\footnotesize}, xlabel={\small level: role score (shrunk, average opponent)},
+  ylabel={\small what happened: tournament rating}, grid=major, grid style={black!8}, major tick length=0pt,
+  legend style={draw=none, font=\footnotesize, at={(0.02,0.98)}, anchor=north west, fill=none}, legend cell align=left]
+  \addplot[only marks, mark=*, mark size=1.3pt, color=pre, fill opacity=0.5, draw opacity=0.5,
+    restrict expr to domain={\thisrow{kind}}{0:0}] table[x=score, y=rating]{\lr};
+  \addlegendentry{defenders and midfielders}
+  \addplot[only marks, mark=square*, mark size=1.4pt, color=now, fill opacity=0.65, draw opacity=0.65,
+    restrict expr to domain={\thisrow{kind}}{2:2}] table[x=score, y=rating]{\lr};
+  \addlegendentry{goalkeepers}
+  \addplot[only marks, mark=triangle*, mark size=1.9pt, color=alt, fill opacity=0.75, draw opacity=0.75,
+    restrict expr to domain={\thisrow{kind}}{1:1}] table[x=score, y=rating]{\lr};
+  \addlegendentry{strikers, wingers, att.\ midfielders}
+  \input{csv/level_labels.tex}
+\end{axis}
+\end{tikzpicture}
+\caption{Estimated level against tournament rating for the 534 players with at least 180 minutes (rank correlation
+0.86). Players above the cloud did more than their estimated level; the gap is widest for attackers, whose goals
+the level model treats as mostly chance.}
+\label{fig:level}
+\end{figure}
 
-With the full tournament BIC selects six families (Table~\ref{tab:styles}). The largest, with Italy, Senegal,
-France and Argentina, plays more in the opposition half than average, with a little more possession, shots and
-pressing. A group of six, with Spain and Brazil, pushes the same traits much further and adds the most intense
-pressing. A third family takes a large share of its shots from inside the box while conceding possession; a fourth
-defends deep and has the least of the ball. Jamaica and New Caledonia form a long-ball family, and Fiji remains a
-family of its own, an extreme case of a very deep block. With so few matches per team the number of families moves
-between five and six from one round to the next, so the families are best read as regions of the style map rather
-than fixed types.
+Goals explain most of the gap. Spain's Guillermo Trujillano scored seven goals in 283 minutes: his level, 1.21, is
+already fourth in the tournament, his rating, 2.62, is the highest of all. Italy's striker Federico Croci, five goals
+and two assists in 483 minutes, goes from 22nd of 135 strikers by level (0.31) to third by rating (1.05). The top
+scorer, Senegal's Sega Mbodji (eight goals), is an average winger by level ($-0.04$) and a good one by rating
+(0.83). Jacopo Landi, voted the tournament's second-best player, scored three of his four goals in the semi-final and
+the final but played 359 minutes, four times from the bench: 0.64, 21st of 118 attacking midfielders. Goalkeepers
+show the opposite pattern for a different reason: Italy's Carlo Galliera is first in his role on both measures, but
+his level interval runs from $-0.71$ to 1.26, because a handful of matches says little about shot stopping, while
+his rating (2.22) also counts 720 minutes of work in seven matches. Players with few minutes move the other way:
+Tanzania's Issa Chole has the highest level of the tournament (1.51, interval 0.99 to 2.08) after 270 minutes, but
+three group matches give a rating of 0.92.
 
-\begin{table}[h]
-\centering\small
-\begin{tabular}{p{3.4cm}rp{4.6cm}p{4.2cm}}
-\toprule
-Family & Teams & Examples & Distinctive traits ($z$) \\
-\midrule
-Territory and possession & 26 & Italy, Senegal, Argentina, Japan, France, Belgium, Croatia & possession $+0.4$, territory $+0.4$, shots $+0.3$, pressing $+0.3$ \\
-Shots and pressing & 6 & Spain, Brazil, Mali, Morocco, Uganda, Tanzania & shots $+1.5$, pressing $+1.5$, possession $+1.4$, crosses $+1.0$ \\
-Box shots, less possession & 5 & Ireland, Egypt, Denmark, China, Montenegro & box-shot share $+1.4$, pressing $-0.7$, possession $-0.5$ \\
-Low block & 8 & Serbia, Saudi Arabia, Vietnam, Qatar, Costa Rica, Dominican Republic & possession $-1.1$, shots $-1.1$, pressing $-1.0$ \\
-Long balls & 2 & Jamaica, New Caledonia & long-ball share $+2.5$, box-shot share $-2.1$, crosses $-2.1$ \\
-Deep defence & 1 & Fiji & territory $-3.8$, box-shot share $-2.8$ \\
-\bottomrule
-\end{tabular}
-\caption{Style families from a Gaussian mixture on seven standardised team statistics. Family names are ours,
-from the largest deviations from the tournament average.}
-\label{tab:styles}
-\end{table}
+Figure~\ref{fig:top} shows the fifteen highest levels with their intervals. Ten are midfielders or wingers, and seven
+play for Tanzania, Australia, Mali (three), Haiti or Uganda, far from the usual favourites; their intervals overlap so
+much that their order within the list means little.
 
-Style is related to success, with the caveat that four teams are a small group. The four semi-finalists averaged
-53\% possession, 17.2 shots and 4.8 accurate crosses per match, against 49\%, 13.9 and 3.9 for the other teams,
-took 65\% of their shots from inside the box against 56\%, and played 44\% of their passes in the opposition half
-against 43\%. By confederation, UEFA teams took the largest share of shots from inside the box (67\%), CAF and
-CONMEBOL teams had the most possession (54\% each), and OFC teams the least (28\%). From the group stage to the
-knockouts, accurate crosses fell from 4.2 to 3.6 per team and match.
-
-\subsection{Player ratings}
-
-Figure~\ref{fig:top} shows the fifteen best players of the tournament with at least 180 minutes, and
-Table~\ref{tab:roles} the two best of each role. The highest score belongs to Issa Chole, central midfielder of
-Tanzania (1.51, interval 0.99 to 2.08), followed by Besian Kutleshi of Australia (1.49) and Lassana Diawara of Mali
-(1.36); all three rank in the top fifth of their role in every posterior draw. Ten of the fifteen are midfielders or
-wingers, and seven play for Tanzania, Australia, Mali (three), Haiti or Uganda, outside the usual favourites. The
-best-placed players of a finalist are Spain's striker Guillermo Trujillano, fourth (1.21), and his team-mates Jordi
-Pesquer and Marco Company; the champions' best is goalkeeper Carlo Galliera, top of his role (0.33), and the
-tournament's top scorer was Senegal's Sega Mbodji with eight goals. Taking the best players of each role in a
-4-3-3 gives the model's team of the tournament: Galliera in goal; Pesquer, Coulibaly, Fori and Sacko in defence;
-Chole, Kutleshi and Diawara in midfield; Driessen, Trujillano and Chaldezos in attack. It is a statistical pick,
-not an award: three of its players come from the two finalists, the other eight from teams that went out earlier.
-Central midfielders reach the highest scores, possibly because their metrics (passes, recoveries) are frequent and
-therefore measured more precisely. Goalkeepers show the opposite: the best keeper's interval spans from $-0.71$ to
-1.26, because a handful of matches says little about shot stopping.
-
-\begin{figure}[h]
+\begin{figure}[tbp]
 \centering
 \pgfplotstableread[col sep=semicolon]{csv/top_players.csv}\topp
 \begin{tikzpicture}
-\begin{axis}[width=0.62\textwidth, height=9cm, xmin=0, xmax=2.4, axis x line*=bottom, axis y line*=left,
+\begin{axis}[width=0.6\textwidth, height=8.6cm, xmin=0, xmax=2.4, axis x line*=bottom, axis y line*=left,
   ytick=data, yticklabels from table={\topp}{label}, y tick label style={font=\scriptsize},
   x tick label style={font=\footnotesize}, xlabel={\small role score (90\% interval)},
-  xmajorgrids, grid style={black!10}, major tick length=0pt, enlarge y limits=0.04]
+  xmajorgrids, grid style={black!8}, major tick length=0pt, enlarge y limits=0.04]
   \addplot[only marks, mark=*, mark size=2pt, color=now,
-    error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={now!45, line width=1.1pt}]
+    error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={now!40, line width=1.6pt}]
     table[x=score, y expr=\coordindex, x error plus expr=\thisrow{hi}-\thisrow{score},
           x error minus expr=\thisrow{score}-\thisrow{lo}]{\topp};
 \end{axis}
 \end{tikzpicture}
-\caption{The fifteen highest role scores of the tournament (at least 180 minutes), with 90\% intervals. Scores are
-in standard deviations above the average of the player's role.}
+\caption{The fifteen highest role scores (at least 180 minutes), in standard deviations above the role average,
+with 90\% intervals.}
 \label{fig:top}
 \end{figure}
 
-\begin{table}[h]
-\centering\footnotesize
-\begin{tabular}{lllrrr}
-\toprule
-Role & Player (team) & Club & Min. & Score & $P(\text{top }20\%)$ \\
-\midrule
-Central midfielder & Issa Chole (Tanzania)           & TFF Talent Development Scheme & 270 & 1.51 & 1.00 \\
-                   & Besian Kutleshi (Australia)     & Melbourne City FC          & 351 & 1.49 & 1.00 \\
-Full-back          & Jordi Pesquer (Spain)           & FC Barcelona               & 630 & 1.19 & 0.98 \\
-                   & Makan Sacko (Mali)              & Guidars FC                 & 540 & 1.03 & 0.98 \\
-Winger / att.\ mid.& Jelle Driessen (Belgium)        & KRC Genk                   & 350 & 1.05 & 0.96 \\
-                   & Nikolaos Chaldezos (Greece)     & PAOK Saloniki              & 343 & 0.97 & 0.94 \\
-Striker            & Guillermo Trujillano (Spain)    & Atl\'etico de Madrid       & 283 & 1.21 & 0.98 \\
-                   & Rami Lougmani (Morocco)         & RSC Anderlecht             & 192 & 0.99 & 0.92 \\
-Centre-back        & Cheickna Coulibaly (Mali)       & Acad\'emie Football Cherifla & 450 & 0.72 & 0.81 \\
-                   & Juan Fori (Colombia)            & CD Estudiantes FC          & 382 & 0.71 & 0.83 \\
-Goalkeeper         & Carlo Galliera (Italy)          & FC Internazionale Milano   & 720 & 0.33 & 0.35 \\
-                   & Sylvain Ipeze (New Caledonia)   & AS L\"ossi                 & 270 & 0.32 & 0.37 \\
-\bottomrule
-\end{tabular}
-\caption{Best two players per role with at least 180 minutes. The goalkeepers' 90\% intervals (from $-0.71$ to
-1.26 and from $-0.78$ to 1.36) show how little a handful of matches says about a keeper.}
-\label{tab:roles}
-\end{table}
+\paragraph{Team of the tournament.} Figure~\ref{fig:xi} is the 4-3-3 built from the rating under the two rules of
+Section~\ref{sec:rating}. Without them Spain and Mali would place four players each: Spain's Eloi G\'omez and Mali's
+Halidou Ma\"iga give way. Four players come from the two finalists and three from Mali, whose players kept their
+numbers against the stronger half of the field. In the continental teams (4-4-2) the cap leaves out three Spanish
+midfielders from Europe's team, which has three Italians (Galliera, Ludovico Varali and Croci; Varali and Greece's
+Stefanos Tsigas tie at 0.91 and Varali has more minutes); in Africa it leaves out Mbodji, Senegal's fourth player by
+rating. The phases tell the story of the month: the group-stage team is led by Mali and includes players from teams
+that went out early, such as Costa Rica's goalkeeper Araya and Ireland's Sheridan; the knockout team has seven
+players from Italy, Spain and Mali, and only Trujillano is in both.
 
-\subsection{Similar players}
-
-The similarity lists are tight: for the 857 players with a list, the closest match has a median cosine of 0.93. For
-Issa Chole, the five closest profiles are Takeshi Wada (Japan), Lucas Norte (Panama), Xander Dierckx (Belgium),
-Miguel Joseph (Haiti) and Lucca Caramico (Brazil), with similarities from 0.84 to 0.91. Joseph is himself among the
-best in the role (score 0.98); the other four play the same kind of game at a lower level (0.45 to 0.68). This is the
-intended reading: the list says \emph{how} a player plays, the score says \emph{how well}.
-
-\subsection{Hidden gems}
-
-Of 919 rated players, 386 have an under-the-radar index of at least 0.6, and 27 of them also pass the performance
-thresholds. Ten are central midfielders, six centre-backs, six wingers, four full-backs and one a striker. By
-confederation, 15 come from CAF teams, six from CONCACAF, three from UEFA, two from AFC and one from CONMEBOL.
-Uganda alone has five; Mali, Tanzania, Cameroon and Honduras three each. The best five are central midfielders:
-Issa Chole (Tanzania), Lassana Diawara (Mali), Miguel Joseph (Haiti), Henry Muhoozi (Uganda) and Amirkhon Erkinov
-(Uzbekistan), all playing for academies or clubs in their home country (Table~\ref{tab:gems}).
-Figure~\ref{fig:gems} places every player on the two axes of the definition.
-
-\begin{figure}[h]
+\begin{figure}[tbp]
 \centering
-\pgfplotstableread[col sep=comma]{csv/radar.csv}\radar
-\begin{tikzpicture}[gemlabel/.style={font=\scriptsize, inner sep=2pt, text=ink}]
-\begin{axis}[width=0.8\textwidth, height=8.5cm, xmin=0, xmax=1, ymin=-1.3, ymax=1.8,
-  axis x line*=bottom, axis y line*=left, x tick label style={font=\footnotesize},
-  y tick label style={font=\footnotesize}, xlabel={\small under-the-radar index (0 = closely followed, 1 = almost unknown)},
-  ylabel={\small role score}, grid=major, grid style={black!8}, major tick length=0pt,
-  legend style={draw=none, font=\footnotesize, at={(0.02,0.02)}, anchor=south west}]
-  \addplot[only marks, mark=*, mark size=1.1pt, color=pre, fill opacity=0.45, draw opacity=0.45,
-    restrict expr to domain={\thisrow{gem}}{0:0}] table[x=radar, y=score]{\radar};
-  \addlegendentry{all players with 90+ minutes}
-  \addplot[only marks, mark=*, mark size=2pt, color=now,
-    restrict expr to domain={\thisrow{gem}}{1:1}] table[x=radar, y=score]{\radar};
-  \addlegendentry{hidden gems}
-  \draw[dashed, black!40] (axis cs:0.6,-1.3) -- (axis cs:0.6,1.8);
-  \input{csv/radar_labels.tex}
-\end{axis}
+\begin{tikzpicture}[scale=0.92]
+  \fill[pitch, rounded corners=3pt] (-5.4,-1.75) rectangle (5.4,7.15);
+  \begin{scope}[draw=white, line width=1.3pt]
+    \draw (-5.1,-1.45) rectangle (5.1,6.85);
+    \draw (-5.1,2.75) -- (5.1,2.75);
+    \draw (0,2.75) circle (0.95);
+    \draw (-2.4,-1.45) rectangle (2.4,0.35);
+    \draw (-2.4,5.05) rectangle (2.4,6.85);
+  \end{scope}
+  \input{csv/xi.tex}
 \end{tikzpicture}
-\caption{Role score against the under-the-radar index. Hidden gems (blue) lie right of the dashed line (index at
-least 0.6) and are in the role's top 20\% in at least half of the posterior draws; the six best are named.}
-\label{fig:gems}
+\caption{The model's team of the tournament (4-3-3, at least 180 minutes, at most three players per nation and one
+per nation in each line), with tournament rating. A statistical pick, not an award.}
+\label{fig:xi}
 \end{figure}
 
-\begin{table}[h]
-\centering\footnotesize
-\begin{tabular}{lllrrrr}
-\toprule
-Player (team) & Role & Club & Min. & Score & $P(\text{top }20\%)$ & Radar \\
-\midrule
-Issa Chole (Tanzania)        & CM   & TFF Talent Development Scheme   & 270 & 1.51 & 1.00 & 0.82 \\
-Lassana Diawara (Mali)       & CM   & FC Mali Coura                   & 508 & 1.36 & 1.00 & 0.61 \\
-Miguel Joseph (Haiti)        & CM   & Exafoot FC                      & 270 & 0.98 & 0.98 & 0.68 \\
-Henry Muhoozi (Uganda)       & CM   & Amus College FC                 & 339 & 0.96 & 0.97 & 0.75 \\
-Amirkhon Erkinov (Uzbekistan)& CM   & Odil Junior Sport School        & 355 & 0.93 & 0.94 & 0.63 \\
-Mamadou Camara (Mali)        & CM   & Acad\'emie \'Etoiles du Mand\'e & 122 & 0.91 & 0.91 & 0.63 \\
-Isima Magala (Uganda)        & AM/W & Masaka Sunshine FC              & 286 & 0.86 & 0.89 & 0.79 \\
-Karel Krys (Cameroon)        & CM   & Indomable                       & 175 & 0.72 & 0.78 & 0.63 \\
-Guivens Barjon (Haiti)       & FB   & SLG Acad\'emie                  & 254 & 0.70 & 0.73 & 0.72 \\
-Moussa Dianessi (Mali)       & CB   & FC Chiffo                       & 540 & 0.69 & 0.84 & 0.62 \\
-\bottomrule
-\end{tabular}
-\caption{The ten highest-rated hidden gems (of 27). Radar = under-the-radar index; CM central midfielder,
-AM/W winger or attacking midfielder, FB full-back.}
-\label{tab:gems}
-\end{table}
-
-\subsection{Relative age and young talents}
+\subsection{\RQ3: who reaches the tournament?}
 
 The squads are strongly skewed towards the start of the age band (Figure~\ref{fig:rae}): 79\% of the players were
-born in 2009, 18\% in 2010 and 2.5\% in 2011. Within each year the classic relative age effect is clear. In 2009
+born in 2009, 18\% in 2010 and 2.5\% in 2011. Within each year the classic relative age effect is clear: in 2009
 ($n=800$) the four quarters hold 39\%, 26\%, 20\% and 15\% of the births ($\chi^2=107.8$, $p<0.001$, first to
-fourth quarter 2.7 to 1); in 2010 ($n=183$) the ratio is 3.3 to 1 ($\chi^2=37.0$, $p<0.001$).
+fourth quarter 2.7 to 1), in 2010 ($n=183$) the ratio is 3.3 to 1. UEFA, AFC and CONMEBOL squads are born on average
+5--6 months after the cut-off, CAF, OFC and CONCACAF squads 8.5--9 months after it.
 
-\begin{figure}[h]
+\begin{figure}[tbp]
 \centering
 \pgfplotstableread[col sep=comma]{csv/birth_quarters.csv}\births
 \begin{tikzpicture}
-\begin{axis}[width=0.78\textwidth, height=4.8cm, ybar, bar width=16pt, ymin=0, ymax=36,
-  xtick=data, xticklabels from table={\births}{q}, x tick label style={font=\scriptsize, rotate=35, anchor=north east},
+\begin{axis}[width=0.8\textwidth, height=4.6cm, ybar, bar width=17pt, ymin=0, ymax=36,
+  xtick=data, xticklabels from table={\births}{q}, x tick label style={font=\scriptsize},
   axis x line*=bottom, axis y line=none, enlarge x limits=0.07, major tick length=0pt,
   nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}\%},
   every node near coord/.style={font=\scriptsize, color=ink}]
@@ -579,64 +408,101 @@ fourth quarter 2.7 to 1); in 2010 ($n=183$) the ratio is 3.3 to 1 ($\chi^2=37.0$
 \label{fig:rae}
 \end{figure}
 
-The skew differs by region and style. UEFA, AFC and CONMEBOL squads are, on average, born 5--6 months after the
-cut-off, CAF, OFC and CONCACAF squads 8.5--9 months after it. In the largest style family 81\% of the players were
-born in 2009, against 74\% in the shots-and-pressing family, where four of the six teams are African.
+Selection, however, is not performance. Among the 744 players with at least 90 minutes the role score falls by only
+0.06 per year of relative age (90\% interval $-0.10$ to $-0.01$), and players born in 2010 or later score 0.07 below
+those born in 2009. Twenty-six players born at least a year after the cut-off rank in the top quarter of the
+tournament, among them the highest level of all, Issa Chole (born 2010), Mali's full-back Makan Sacko (2010), who
+is in the team of the tournament, and Uganda's Henry Muhoozi, one of the youngest players at the tournament (2011).
 
-Selection, however, is not the same as performance. Among the 744 players with at least 90 minutes, the role score
-falls by only 0.06 per year of relative age (90\% interval $-0.10$ to $-0.01$), and players born in 2010 or later
-score 0.07 below those born in 2009. Twenty-six players born at least a year after the cut-off rank in the top
-quarter of the tournament. They include the highest-rated player of all, Issa Chole, born in 2010; Makan Sacko of
-Mali, the second-best full-back, also born in 2010; and, fourteenth overall, Henry Muhoozi of Uganda, born in 2011
-and therefore one of the youngest players in the tournament.
+Visibility is a second filter. Of 919 rated players, 386 have an under-the-radar index of at least 0.6, and 27 of
+them are hidden gems (Figure~\ref{fig:gems}, Table~\ref{tab:gems}): 15 from African teams, six from CONCACAF, three
+from UEFA, two from Asia and one from CONMEBOL, ten of them central midfielders. The best five all play for academies
+or clubs in their home country.
+
+\begin{figure}[tbp]
+\centering
+\pgfplotstableread[col sep=comma]{csv/radar.csv}\radar
+\begin{tikzpicture}[gemlabel/.style={font=\scriptsize, inner sep=2pt, text=ink}]
+\begin{axis}[width=0.86\textwidth, height=7.6cm, xmin=0, xmax=1, ymin=-1.3, ymax=1.8,
+  axis x line*=bottom, axis y line*=left, x tick label style={font=\footnotesize},
+  y tick label style={font=\footnotesize}, xlabel={\small under-the-radar index (0 = closely followed, 1 = almost unknown)},
+  ylabel={\small role score}, grid=major, grid style={black!8}, major tick length=0pt,
+  legend style={draw=none, font=\footnotesize, at={(0.02,0.02)}, anchor=south west, fill=none}]
+  \fill[now!6] (axis cs:0.6,-1.3) rectangle (axis cs:1,1.8);
+  \addplot[only marks, mark=*, mark size=1.1pt, color=pre, fill opacity=0.45, draw opacity=0.45,
+    restrict expr to domain={\thisrow{gem}}{0:0}] table[x=radar, y=score]{\radar};
+  \addlegendentry{all players with 90+ minutes}
+  \addplot[only marks, mark=*, mark size=2pt, color=now,
+    restrict expr to domain={\thisrow{gem}}{1:1}] table[x=radar, y=score]{\radar};
+  \addlegendentry{hidden gems}
+  \draw[dashed, black!40] (axis cs:0.6,-1.3) -- (axis cs:0.6,1.8);
+  \input{csv/radar_labels.tex}
+\end{axis}
+\end{tikzpicture}
+\caption{Role score against the under-the-radar index. Hidden gems (blue) lie in the shaded area (index at least 0.6)
+and are in their role's top 20\% in at least half of the posterior draws; the six best are named.}
+\label{fig:gems}
+\end{figure}
+
+\begin{table}[tbp]
+\centering\footnotesize
+\begin{tabular}{lllrrr}
+\toprule
+Player (team) & Role & Club & Min. & Score & Index \\
+\midrule
+Issa Chole (Tanzania)         & CM   & TFF Talent Development Scheme & 270 & 1.51 & 0.82 \\
+Lassana Diawara (Mali)        & CM   & FC Mali Coura                 & 508 & 1.36 & 0.61 \\
+Miguel Joseph (Haiti)         & CM   & Exafoot FC                    & 270 & 0.98 & 0.68 \\
+Henry Muhoozi (Uganda)        & CM   & Amus College FC               & 339 & 0.96 & 0.75 \\
+Amirkhon Erkinov (Uzbekistan) & CM   & Odil Junior Sport School      & 355 & 0.93 & 0.63 \\
+Isima Magala (Uganda)         & AM/W & Masaka Sunshine FC            & 286 & 0.86 & 0.79 \\
+\bottomrule
+\end{tabular}
+\caption{The six highest-rated hidden gems (of 27); all are in their role's top 20\% in at least 89\% of the draws.}
+\label{tab:gems}
+\end{table}
 
 \section{Discussion}
 
-Three lessons stand out. First, \emph{priors matter early and fade fast}. Before kick-off the team model leans on
-ranking, history and clubs; by the end the results dominate, which is visible in Italy's strength rising from 1.09
-to 1.51 and Senegal's from 0.84 to 1.22, and in the title odds of Italy, which grew sevenfold before the final. The
-model also resists over-reacting: Brazil's quarter-final exit on penalties barely moved its estimated strength,
-because a shoot-out is close to a coin flip, and the champions are not the strongest team in the final posterior.
-Refitting at each checkpoint makes this transparent and gives a full history of the odds.
+The answer to the research question is in between. \emph{What happened} is well measured: a descriptive rating
+with a light prior agrees with the model of level for most players and recovers the players who decided the
+tournament, Trujillano, Galliera, Pesquer, Croci. \emph{How good} teams and players are is measured much more
+loosely. The champions are third by estimated strength, with an interval that overlaps those of all the other leading teams; the
+fifteen best players by level are hard to put in order; and for strikers, goals over four or five matches are close to
+what chance alone would produce, so the model of level shrinks them almost entirely. The two readings answer
+different questions, and showing both, rather than choosing one, is the honest way to present a short tournament.
 
-Second, \emph{fairness has to be checked against football sense}. Two corrections came from looking at the first
-rankings rather than from the equations: keepers of weak teams topped the goalkeeper ranking, and defenders of
-possession teams were undervalued. In both cases the fix was to change the exposure, not the weights, which is the
-honest way to compare players who face different amounts of work.
-
-Third, \emph{the most visible players are not the whole story}. The best-rated players of several roles come from
-nations with little U-17 history, and the hidden-gem list is dominated by central midfielders from Africa and
-CONCACAF, a profile that totals and highlight reels tend to miss. The relative age analysis adds a caution for
-scouting: younger players are under-represented in the squads but, once selected, perform almost as well, which
-suggests that selection, more than ability, drives the skew.
+Three further lessons. First, \emph{priors matter early and fade fast}: before kick-off the team model leans on
+ranking, history and clubs, by the end the results dominate, and a shoot-out exit barely moves a team's strength,
+because it is close to a coin flip. Second, \emph{fairness has to be checked against football sense}: keepers of weak
+teams topped the first goalkeeper ranking and defenders of possession teams were undervalued, and in both cases the
+fix was the exposure, not the weights. Third, \emph{selection is not ability}: younger players are scarce in the
+squads but, once selected, perform almost as well, and many of the strongest performers come from nations and clubs
+that totals and highlight reels tend to miss.
 
 \section{Limitations}
 
 \begin{itemize}
-\item \textbf{Small samples.} Three to eight matches per player give wide intervals; rankings within an interval's
-width are not meaningful. Goalkeepers are the extreme case.
-\item \textbf{Event data only.} There is no tracking or off-ball data, the xG model does not see the goalkeeper's
-position or defensive pressure, and some useful metrics (expected assists, progressive carries) are not available
-for this tournament.
-\item \textbf{Modelling choices.} Goals are independent Poisson (no Dixon--Coles correction for low scores), there
-is no extra time in the simulation, and penalties are a coin flip. The role weights are expert choices, not
-estimated.
-\item \textbf{The under-the-radar index is a proxy.} Followers and club tiers measure visibility only roughly
-(SofaScore is far more popular in some countries than in others), and the gem thresholds are conventions.
-\item \textbf{Style families} rest on team averages over a few matches; their number moved between five and six
-during the tournament.
+\item \textbf{Small samples.} Three to eight matches per player give wide intervals; differences within an
+interval's width are not meaningful. Goalkeepers are the extreme case.
+\item \textbf{Event data only.} No tracking or off-ball data; the xG model does not see the goalkeeper's position or
+pressure, and expected assists and progressive carries are not available.
+\item \textbf{Modelling choices.} Independent Poisson goals, no extra time in the simulation, penalties as coin
+flips; role weights, the 50--50 split of the rating, the weight of knockout matches and the rules of the team of the
+tournament are conventions, not estimates.
+\item \textbf{Proxies.} Followers and club tiers measure visibility only roughly, and style families rest on team
+averages over a few matches.
 \end{itemize}
 
 \section{Conclusion}
 
-A modest amount of public data, modelled with care for uncertainty, is enough to give a coherent and fair reading
-of a youth World Cup: who was likely to win and how that changed, how teams play, which players stand out once
-minutes and opponents are accounted for, whom they resemble, and where less visible talent is hiding. The pipeline
-followed the tournament from the first matchday to the final, refitting every model after each round; Italy's title,
-from fifth favourite at 5.9\%, is a reminder that a forecast describes the odds, not the outcome.
+A modest amount of public data, modelled with care for uncertainty, gives a coherent reading of a youth World Cup:
+who was likely to win and how that changed, which players stood out once minutes, opponents and luck are accounted
+for, and where less visible talent is. It also shows the limits of one month of football. Italy's title, from fifth
+favourite at 5.9\% and third by estimated strength, is a reminder that a forecast describes the odds, not the outcome.
 
 \paragraph{Data and code.} Independent project, not affiliated with FIFA or with the data providers. Sources: FotMob,
-SofaScore, Transfermarkt and the official FIFA squad list; no raw data are redistributed. Code:
+SofaScore, Transfermarkt and the official FIFA squad list; no raw data are redistributed.\\ Code and website:
 \url{https://github.com/lorenzotriolo/u17-world-cup-analytics}.
 
 \begin{thebibliography}{9}\small

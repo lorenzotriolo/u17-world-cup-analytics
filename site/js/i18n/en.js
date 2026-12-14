@@ -70,7 +70,8 @@ export const T = /*T*/{
     "born": "Year",
     "minutes": "Minutes",
     "club": "Club",
-    "score": "Performance",
+    "score": "Level",
+    "rating": "Rating",
     "p_top20": "Prob. top 20%",
     "obscurity": "Under the radar",
     "height": "Height",
@@ -113,7 +114,7 @@ export const T = /*T*/{
     "stat_avg": "goals per match",
     "stat_next": "next match",
     "s_talent_h": "The players making the difference",
-    "s_talent_p": "A ranking built only on actions on the pitch, role by role, adjusted for the strength of the opponents.",
+    "s_talent_p": "The best tournament ratings, role by role: goals, assists and everything else they did on the pitch.",
     "s_talent_go": "All the talents",
     "s_gems_h": "Very good, but hardly anyone knows them",
     "s_gems_p": "Players who perform like the best but come from small national teams, little-known clubs or with almost no visibility.",
@@ -132,12 +133,19 @@ export const T = /*T*/{
     "wall_over": "In colour the champions, in grey the other {n} teams.",
     "stat_scorer": "top scorer, {g} goals",
     "xi_h": "Team of the tournament",
-    "xi_p": "The best player in each role by our score, lined up in a 4-3-3, among those who played at least {m} minutes. It is the model's pick, not an official award.",
+    "xi_p": "The best tournament rating in each role, in the formation you pick, among those who played at least {m} minutes, with at most {k} players per team. It is the model's pick, not an official award.",
     "xi_go": "The ranking by role",
-    "xi_aria": "Team of the tournament in a 4-3-3",
+    "xi_aria": "Team of the tournament in a {f}",
     "xi_tip": "{n}, {team}, {role}: performance {s}",
     "s_talent_h_over": "The players who made the difference",
-    "s_style_cap_over": "In blue the four semi-finalists. Hover a point for the name."
+    "s_style_cap_over": "In blue the four semi-finalists. Hover a point for the name.",
+    "xi_form": "Formation",
+    "xi_conf_go": "Each continent's team",
+    "xi_phase": "Choose the stage",
+    "xi_ph_all": "Overall",
+    "xi_ph_group": "Group stage",
+    "xi_ph_knockout": "Knockout stage",
+    "xi_ph_note": "Only the matches of this stage: the rating is computed on them, among those who played at least {m} minutes in it."
   },
   "gironi": {
     "h1": "The groups",
@@ -201,7 +209,12 @@ export const T = /*T*/{
     "xg_for": "xG for per match",
     "xg_against": "xG against per match",
     "goals_vs_xg": "{gf} goals scored from {xf} xG, {ga} conceded from {xa} xG against",
-    "notfound": "Team not found."
+    "notfound": "Team not found.",
+    "lineup_h": "Best line-up",
+    "lineup_note": "The most used formation, {f} in {n} matches out of {t}, with the best tournament rating in each position among players of that role or who already played there.",
+    "lineup_others": "Other formations: {o}.",
+    "lineup_tip": "{n}, {role}: rating {r}, {m} minutes in the tournament",
+    "lineup_aria": "Best line-up, {f}"
   },
   "giocatori": {
     "h1": "All the players",
@@ -215,18 +228,27 @@ export const T = /*T*/{
     "xg_note": "{g} goals from {x} xG on {s} shots",
     "first_n": "(first {n})",
     "roles_h": "The best by role",
-    "roles_note": "The three highest performance scores in each role among those who played at least {m} minutes, with the 90% interval.",
-    "roles_ci": "90% interval"
+    "roles_note": "The five highest tournament ratings in each role among those who played at least {m} minutes. Next to them, the estimated level: it says how good a player is, the rating says what he did in this tournament.",
+    "roles_ci": "90% interval",
+    "roles_all": "See the full ranking ({n})",
+    "roles_less": "Show only the top {k}"
   },
   "talenti": {
     "h1": "The talents of the tournament",
     "dek": "Who performs best in their role, known and less known. The score comes only from actions on the pitch.",
-    "top": "The top 25",
-    "top_note": "The dot is the score, the band how sure we are. Hidden gems in gold.",
+    "top": "The top 25 of the tournament",
+    "top_note": "Tournament rating, among players with at least {m} minutes. Hidden gems in dark red.",
     "by_role": "The best by role",
+    "by_team": "The best three of every team",
+    "by_team_note": "Teams in alphabetical order; for each, the three best tournament ratings among players with at least {m} minutes.",
     "all": "The full ranking",
     "birth": "Year of birth",
-    "rank": "#"
+    "rank": "#",
+    "by_role_note": "The five best tournament ratings in each role, among players with at least {m} minutes.",
+    "conf_h": "Team of the tournament by continent",
+    "conf_pick": "Choose a continent",
+    "conf_note": "The best tournament rating in each role among the players of one continent's teams, in the formation you pick, with at least {m} minutes and at most {k} players per team.",
+    "conf_aria": "Team of the tournament, {c}, {f}"
   },
   "gems": {
     "h1": "Hidden gems",
@@ -234,7 +256,7 @@ export const T = /*T*/{
     "rule": "Rule",
     "rule_v": "at least {m} minutes, probability of top 20% at least {p}, Under-the-radar index at least {o}",
     "count": "gems found",
-    "map": "Performance and the Under-the-radar index",
+    "map": "Level and under-the-radar index",
     "map_note": "Each dot is a player with at least {m} minutes. Top right: strong and little known. The lines are the thresholds.",
     "x": "Under the radar (0 = closely followed, 1 = almost unknown)",
     "y": "Probability of being in the best 20% of the role",
@@ -323,7 +345,8 @@ export const T = /*T*/{
     "g_example": "An example",
     "g_limit": "Watch out",
     "how_6": "For the simulation we estimate each team's strength with a Bayesian model: it starts from the U17 national teams' results in the two years before the tournament, the senior team's ranking, the U17 World Cup history and the level of the clubs, and the estimate is updated after every matchday and every round.",
-    "how_7": "Then we play the remaining matches 20,000 times: goals are drawn at random according to the two teams' strength, and a knockout draw is a coin toss (penalties)."
+    "how_7": "Then we play the remaining matches 20,000 times: goals are drawn at random according to the two teams' strength, and a knockout draw is a coin toss (penalties).",
+    "how_8": "Each player gets two numbers. The level estimates how good he is: over a few matches goals and assists depend a lot on luck, so they weigh little. The rating tells what he did in this tournament, goals and assists included, half per 90 minutes and half in total. The team of the tournament and the lists of the best players use the rating. Knockout matches weigh a little more, up to one and a half times for the final: enough to reward those who decided the big matches, not so much that only the teams that went far are left."
   },
   "pizza": {
     "median": "median",
@@ -346,7 +369,10 @@ export const T = /*T*/{
     "home_h": "The best so far, slice by slice",
     "strength_attack": "Attacking strength",
     "strength_defense": "Defensive strength",
-    "home_h_over": "The best of the tournament, slice by slice"
+    "home_h_over": "The best of the tournament, slice by slice",
+    "home_pick": "Choose the player",
+    "home_pick_out": "Outfield player",
+    "home_pick_gk": "Goalkeeper"
   },
   "role_pl": {
     "GK": "goalkeeper",
@@ -490,7 +516,7 @@ export const T = /*T*/{
     "months_x": "months after 1 January {y}",
     "months_col": "Months after 1 January",
     "year_plus": "{y} and later",
-    "perf": "Does relative age show in the score?",
+    "perf": "Does relative age show in the level?",
     "perf_note": "Mean performance score by half-year of birth, players with at least {m} minutes. For each year younger the score changes by {s} (90% band from {lo} to {hi}); born after {y} versus born in {y}: {d}.",
     "perf_none": "The band includes zero: once in the squad, the youngest do not perform worse than the oldest.",
     "perf_lower": "The youngest score a little lower, and the band stays below zero: at this age a year of growth still shows on the pitch.",
@@ -507,5 +533,12 @@ export const T = /*T*/{
     "family": "Style family",
     "teams": "Teams",
     "height": "Average height (cm)"
+  },
+  "conf": {
+    "CAF": "Africa",
+    "CONCACAF": "North and Central America",
+    "CONMEBOL": "South America",
+    "UEFA": "Europe",
+    "AFC_OFC": "Asia and Oceania"
   }
 }/*end*/;

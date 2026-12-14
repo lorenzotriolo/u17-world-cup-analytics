@@ -74,18 +74,21 @@ export function familyNames(teamStyle, styleMap) {
 }
 
 /** One record per player with everything the pages need. */
-export function playerIndex({ players, player_performance = [], hidden_gems = [], player_obscurity = [] }) {
+export function playerIndex({ players, player_performance = [], hidden_gems = [], player_obscurity = [], player_rating = [] }) {
   const perf = new Map(player_performance.map((r) => [r.player_id, r]));
+  const rate = new Map(player_rating.map((r) => [r.player_id, r]));
   const gem = new Map(hidden_gems.map((r) => [r.player_id, r]));
   const obs = new Map(player_obscurity.map((r) => [r.player_id, r]));
   return players.map((p) => {
     const pf = perf.get(p.player_id) || {};
     const g = gem.get(p.player_id) || {};
     const o = obs.get(p.player_id) || {};
+    const rt = rate.get(p.player_id) || {};
     return {
       ...p, role: p.role ?? pf.role ?? g.role, score: pf.score_mean, lo: pf.score_lo90, hi: pf.score_hi90,
       p_top20: pf.p_top20 ?? g.p_top20, obscurity: o.total ?? g.obscurity, obsc: o, gem: !!g.gem,
       reasons: g.reasons ? JSON.parse(g.reasons) : [], minutes: p.minutes ?? g.minutes ?? 0,
+      rating: rt.rating, rating_per90: rt.per90, rating_total: rt.total,
     };
   });
 }

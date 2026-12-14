@@ -7,6 +7,8 @@ letters outside the T1 font encoding are reduced to their base letter, so pdflat
 """
 import csv
 import json
+import os
+import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -53,6 +55,80 @@ def title_odds(con, n=8):
         from now join teams t using (team_id) left join pre using (team_id)
         where now.p_win > 0 order by now.p_win desc limit ?""", [last_forecast(con), n]).fetchall()
     return [dict(team=t, pre=round(a, 1), now=round(b, 1)) for t, a, b in reversed(rows)]  # top team drawn last = on top
+
+
+def title_race(con, teams=("Italy", "Spain", "Senegal", "France", "Brazil")):
+    """Title probability (%) of some teams at every checkpoint, in time order (step 0 = before kick-off)."""
+    rows = con.execute("""select r.checkpoint, min(r.cutoff_utc) as t, replace(tm.name, ' U17', '') as team, 100 * r.p_win
+                          from sim_race r join teams tm using (team_id) group by r.checkpoint, tm.name, r.p_win
+                          order by t""").fetchall()
+    steps = list(dict.fromkeys(cp for cp, *_ in rows))
+    out = [dict(step=i, checkpoint=cp, **{tm: 0.0 for tm in teams}) for i, cp in enumerate(steps)]
+    for cp, _, tm, p in rows:
+        if tm in teams:
+            out[steps.index(cp)][tm] = round(p, 1)
+    return out
+
+
+def level_rating(con, min_minutes=MIN_FOREST):
+    """Role score (estimated level) against tournament rating; kind 1 = attacker (ST, AM/W), 2 = goalkeeper."""
+    rows = con.execute(f"""{MINUTES}
+        select pp.score_mean, r.rating, r.role from player_performance pp join player_rating r using (player_id)
+        join m using (player_id) where m.minutes >= ?""", [min_minutes]).fetchall()
+    kind = lambda role: 1 if role in ("ST", "AM_W") else 2 if role == "GK" else 0
+    return [dict(score=round(s, 3), rating=round(r, 3), kind=kind(role)) for s, r, role in rows]
+
+
+# players named on the level-against-rating chart, with the side their label goes (TikZ anchor of the label)
+LEVEL_LABELS = {"Guillermo Trujillano": "west", "Carlo Galliera": "west", "Federico Croci": "south east",
+                "Sega Mbodji": "east", "Jacopo Landi": "south", "Issa Chole": "south",
+                "Besian Kutleshi": "north"}
+
+
+def level_labels(con) -> str:
+    """TikZ nodes for LEVEL_LABELS, \\input inside the axis of the level-against-rating chart."""
+    rows = con.execute("""select p.name, pp.score_mean, r.rating from player_performance pp join player_rating r using (player_id)
+                          join players p using (player_id) where p.name in ({})""".format(
+                          ",".join("?" * len(LEVEL_LABELS))), list(LEVEL_LABELS)).fetchall()
+    return "".join(f"\\node[gemlabel, anchor={LEVEL_LABELS[n]}] at (axis cs:{s:.3f},{r:.3f}) {{{tex(n.split()[-1])}}};\n"
+                   for n, s, r in sorted(rows))
+
+
+XI_CAP = 3  # as the site (site/js/pages/common.js XI_CAP)
+XI_JS = """
+import fs from "node:fs";
+import { bestEleven, formationLines } from "./site/js/outcome.js";
+const read = (n) => JSON.parse(fs.readFileSync(`site/data/${n}.json`, "utf8"));
+const code = new Map(read("squads").map((s) => [s.team_id, s.team_code]));
+const rate = new Map(read("player_rating").map((r) => [r.player_id, r]));
+// as model.playerIndex: role and minutes of the player list, rating of the tournament rating
+const people = read("players").map((p) => ({ ...p, role: p.role ?? rate.get(p.player_id)?.role,
+  rating: rate.get(p.player_id)?.rating ?? null, minutes: p.minutes ?? 0 }));
+const f = process.env.XI_FORMATION;
+const xi = bestEleven(people, { formation: f, maxPerTeam: Number(process.env.XI_CAP), onePerRole: true });
+console.log(JSON.stringify(formationLines(xi, f).map((l) => l.map((p) => ({ name: p.name, team: code.get(p.team_id), rating: p.rating })))));
+"""
+
+
+def team_of_tournament(formation="4-3-3"):
+    """The site's team of the tournament (same code: site/js/outcome.js, run with node), line by line, attack first."""
+    env = dict(os.environ, XI_FORMATION=formation, XI_CAP=str(XI_CAP))
+    out = subprocess.run(["node", "--input-type=module", "-e", XI_JS], capture_output=True, text=True, encoding="utf-8",
+                         env=env, check=True, cwd=Path(__file__).parents[1])
+    return json.loads(out.stdout)
+
+
+def xi_nodes(lines, width=3.0, height=2.0) -> str:
+    """TikZ \\xiplayer(x,y){surname}{team}{rating} calls: lines from the top, each centred on x = 0."""
+    out = []
+    for i, line in enumerate(lines):
+        y = (len(lines) - 1 - i) * height
+        step = min(width, 10.0 / max(len(line), 1))
+        for j, p in enumerate(line):
+            x = (j - (len(line) - 1) / 2) * step
+            surname = " ".join(p["name"].split()[1:]) or p["name"]
+            out.append(f"\\xiplayer({x + 0:.2f},{y:.2f}){{{tex(surname)}}}{{{p['team']}}}{{{p['rating']:+.2f}}}\n")
+    return "".join(out)
 
 
 def birth_quarters():
@@ -147,6 +223,10 @@ if __name__ == "__main__":
     write("birth_quarters.csv", birth_quarters())
     write("top_players.csv", forest(con), sep=";")
     write("radar.csv", radar(con))
+    write("title_race.csv", title_race(con))
+    write("level_rating.csv", level_rating(con))
+    (OUT / "level_labels.tex").write_text(level_labels(con), encoding="utf-8")
+    (OUT / "xi.tex").write_text(xi_nodes(team_of_tournament()), encoding="utf-8")
     (OUT / "radar_labels.tex").write_text(radar_nodes(radar_labels(con)), encoding="utf-8")
     for old in OUT.glob("radar_labels.csv"):
         old.unlink()

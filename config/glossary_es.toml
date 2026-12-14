@@ -66,9 +66,16 @@ limit = "Pocos partidos: una goleada todavía pesa mucho."
 
 # ---------- índices de los jugadores ----------
 
+[index.rating]
+title = "Rendimiento en el torneo"
+what = "Lo que hizo el jugador en este Mundial, puesto por puesto: la mitad es lo que produjo cada 90 minutos y la otra mitad lo que produjo en total. Para delanteros, mediapuntas y extremos, goles y asistencias pesan más. Los partidos de eliminación directa cuentan un poco más, hasta una vez y media en la final."
+read = "0 = un jugador medio de su puesto. Quien jugó poco empieza como si ya tuviera dos partidos en la media, así que un solo partido afortunado no basta."
+example = "Federico Croci: 5 goles y 2 asistencias en 483 minutos con Italia campeona le dan +1,05, tercero entre los delanteros."
+limit = "Describe el torneo, no el nivel del jugador: un gol más o menos cambia mucho. Para el nivel estimado está el «Nivel»."
+
 [index.score]
-title = "Puntuación de rendimiento"
-what = "Una nota construida solo con las acciones en el campo: para cada rol ponderamos las estadísticas que más cuentan (goles para los delanteros, intercepciones para los defensas…)."
+title = "Nivel estimado"
+what = "Cuánto vale el jugador en su puesto según el modelo: cada estadística se corrige por minutos y rivales, y las acciones raras como goles y asistencias se acercan a la media, porque en pocos partidos la suerte pesa mucho en ellas."
 read = "0 = un jugador medio de su rol. Positivo = mejor que la media, negativo = peor."
 example = "+1 significa claramente por encima de la media del rol."
 limit = "No usa notas de otras webs ni juicios subjetivos; no ve lo que los números no cuentan, como la colocación y los movimientos sin balón."

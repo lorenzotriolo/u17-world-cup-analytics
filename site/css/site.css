@@ -171,6 +171,7 @@ h3 { font: 600 22px/1.15 var(--display); margin: 0 0 8px; }
 .story .txt h2 { font: 600 clamp(30px, 3.8vw, 44px)/1 var(--display); margin: 0 0 10px; }
 .story .txt p { margin: 0 0 14px; max-width: 46ch; }
 .story .go { font: 600 17px/1 var(--display); color: var(--maroon); }
+.story .go + .go { margin-left: 1.4em; }  /* two links side by side (team of the tournament) */
 :root[data-theme="dark"] .story .go { color: #ff9fbd; }
 @media (max-width: 860px) { .story { grid-template-columns: 1fr; } }
 .band { background: var(--sand); color: var(--sand-ink); padding: clamp(24px, 4vw, 40px) 0; margin-top: clamp(24px, 4vw, 40px); }
@@ -443,3 +444,17 @@ ul.bullets li { margin: 3px 0; }
 .roles h3 { font: 600 22px/1.1 var(--display); margin: 12px 0 4px; }
 .roles h3::first-letter { text-transform: uppercase; }
 #ruoli { scroll-margin-top: 12px; }
+.nations { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 6px 28px; }
+.nations h3 { font: 600 19px/1.2 var(--display); margin: 14px 0 0; }
+.nations small { color: var(--ink-2); font-size: 13px; }
+.nations li { flex-wrap: nowrap; }
+.nations .who { flex: 1; min-width: 0; }
+#nazionali { scroll-margin-top: 12px; }
+
+/* talent page: team of the tournament per continent */
+.seg.wrap-seg { flex-wrap: wrap; }
+#conf-xi { margin-top: 14px; max-width: 760px; }
+
+/* players page: best five per role, the rest on request */
+.rank-wrap:not(.open) tr.more { display: none; }
+.rank-wrap .more-btn { margin-top: 10px; }

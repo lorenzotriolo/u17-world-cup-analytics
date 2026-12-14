@@ -66,9 +66,16 @@ limit = "Few matches: a thrashing still weighs a lot."
 
 # ---------- player indexes ----------
 
+[index.rating]
+title = "Tournament rating"
+what = "What the player did at this World Cup, role by role: half is what he produced per 90 minutes, half is what he produced in total. For strikers, attacking midfielders and wingers, goals and assists weigh more. Knockout matches count a little more, up to one and a half times for the final."
+read = "0 = an average player in their role. Players with few minutes start as if they already had two average matches, so one lucky match is not enough."
+example = "Federico Croci: 5 goals and 2 assists in 483 minutes for champions Italy give him +1.05, third among strikers."
+limit = "It describes the tournament, not the player's level: one goal more or less changes a lot. For the estimated level, see «Level»."
+
 [index.score]
-title = "Performance score"
-what = "A rating built only from actions on the pitch: for each role we weight the statistics that matter most (goals for strikers, interceptions for defenders…)."
+title = "Estimated level"
+what = "How good the player is in his role according to the model: each statistic is corrected for minutes and opponents, and rare actions such as goals and assists are pulled towards the average, because over a few matches luck plays a big part in them."
 read = "0 = an average player in their role. Positive = better than average, negative = worse."
 example = "+1 means clearly above the role average."
 limit = "It uses no ratings from other websites and no subjective judgements; it cannot see what the numbers do not count, such as positioning and off-the-ball movement."

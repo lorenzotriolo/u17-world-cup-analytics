@@ -34,7 +34,7 @@ limit = "La forza delle squadre è stimata su poche partite, quindi anche la cor
 [concept.minutes]
 title = "Minuti minimi"
 what = "Sotto una certa soglia di minuti un giocatore non entra in classifiche e liste."
-read = "90 minuti, cioè una partita intera. Il punteggio è già prudente con chi ha giocato poco, quindi non serve una soglia più alta."
+read = "90 minuti, cioè una partita intera. Livello e rendimento sono già prudenti con chi ha giocato poco, quindi non serve una soglia più alta."
 example = "Chi è entrato tre volte nel finale non compare tra i talenti, anche se ha segnato."
 limit = "Esclude anche riserve forti che hanno giocato poco."
 
@@ -55,7 +55,7 @@ limit = "Comprimere sette numeri in due fa perdere un po' di dettaglio. (Il nome
 [concept.family]
 title = "Famiglia di stile"
 what = "Un gruppo di squadre che giocano in modo simile, trovato automaticamente dai dati."
-read = "Il nome della famiglia dice in cosa si distingue di più dalla media (↑ più del solito, ↓ meno del solito)."
+read = "Il nome della famiglia dice in cosa si distingue di più dalla media (↑ sopra la media, ↓ sotto la media)."
 example = "\"Possesso palla ↑ · Lanci lunghi ↓\": squadre che costruiscono palla a terra."
 limit = "Con 3-7 partite a squadra le famiglie possono cambiare quando arrivano nuove partite."
 
@@ -68,9 +68,16 @@ limit = "Poche partite: una goleada pesa ancora molto."
 
 # ---------- indici dei giocatori ----------
 
+[index.rating]
+title = "Rendimento nel torneo"
+what = "Cosa ha fatto il giocatore in questo Mondiale, ruolo per ruolo: per metà quanto ha prodotto ogni 90 minuti, per metà quanto ha prodotto in totale. Per attaccanti, trequartisti ed esterni gol e assist pesano di più. Le partite a eliminazione diretta contano un po' di più, fino a una volta e mezza per la finale."
+read = "0 = un giocatore medio del suo ruolo. Chi ha giocato poco parte come se avesse già due partite nella media, così una sola partita fortunata non basta."
+example = "Federico Croci: 5 gol e 2 assist in 483 minuti, con l'Italia campione, gli valgono +1,05, terzo tra gli attaccanti."
+limit = "Descrive il torneo, non il valore del giocatore: un gol in più o in meno cambia molto. Per il livello stimato c'è il «Livello»."
+
 [index.score]
-title = "Punteggio di rendimento"
-what = "Un voto costruito solo dalle azioni in campo: per ogni ruolo pesiamo le statistiche che contano di più (gol per gli attaccanti, intercetti per i difensori…)."
+title = "Livello stimato"
+what = "Quanto vale il giocatore nel suo ruolo secondo il modello: ogni statistica viene corretta per minuti e avversari, e le azioni rare come gol e assist vengono avvicinate alla media, perché in poche partite contano molto anche il caso e la fortuna."
 read = "0 = un giocatore medio del suo ruolo. Positivo = meglio della media, negativo = peggio."
 example = "+1 vuol dire nettamente sopra la media del ruolo."
 limit = "Non usa voti di siti esterni né giudizi soggettivi; non vede ciò che i numeri non contano, come posizionamento e movimenti senza palla."
@@ -79,7 +86,7 @@ limit = "Non usa voti di siti esterni né giudizi soggettivi; non vede ciò che 
 title = "Probabilità top 20%"
 what = "Quanto è probabile che il giocatore sia davvero tra i migliori 20% del suo ruolo, considerando quanto siamo sicuri della stima."
 read = "90% = quasi certamente tra i migliori; 50% = forse sì, forse no."
-example = "Due giocatori con lo stesso punteggio: quello con più minuti ha una probabilità più netta."
+example = "Due giocatori con lo stesso livello: quello con più minuti ha una probabilità più netta."
 limit = "Vale dentro questo torneo, non è una previsione sulla carriera."
 
 [index.obscurity]
@@ -226,7 +233,7 @@ limit = "Dipende da quanto la squadra sceglie di crossare."
 
 [metric.aerials_won]
 title = "Duelli aerei vinti"
-what = "La percentuale di contrasti di testa vinti."
+what = "La percentuale di duelli aerei vinti."
 read = "Alto = domina sulle palle alte."
 example = "70% = vince 7 colpi di testa su 10."
 limit = "Conta molto l'altezza degli avversari incontrati."
@@ -380,7 +387,7 @@ title = "Contro chi"
 what = "La produzione per 90' divisa tra partite contro la metà più forte e la metà più debole del torneo, secondo la forza stimata dal modello squadre."
 read = "Se quasi tutto arriva contro le più deboli, il numero complessivo va preso con cautela."
 example = "4 gol: 0 contro le più forti in 90', 4 contro le più deboli in 90'."
-limit = "Valori grezzi, non corretti per il caso; con 1–2 partite per lato dicono poco. Le percentuali di riuscita non sono divise."
+limit = "Numeri grezzi, senza la correzione prudente: con 1–2 partite per parte dicono poco. Le percentuali di riuscita non sono divise."
 
 [concept.team_share]
 title = "Peso nella squadra"
@@ -419,7 +426,7 @@ limit = "Dice se l'effetto c'è, non quanto è grande: per quello guarda le quot
 
 [index.young_stars]
 title = "Un anno più giovani, già in alto"
-what = "Giocatori nati almeno un anno dopo l'inizio della fascia (dal 2010 in poi) con un punteggio di rendimento nel primo quarto della classifica del torneo."
-read = "Rispetto ai più grandi ammessi hanno almeno un anno di sviluppo fisico in meno: quando il divario si chiude, il loro margine di crescita può essere maggiore."
+what = "Giocatori nati almeno un anno dopo l'inizio della fascia (dal 2010 in poi) con un livello stimato nel primo quarto della classifica del torneo."
+read = "Rispetto ai più grandi ammessi hanno almeno un anno di sviluppo fisico in meno: quando il divario si chiuderà, potrebbero crescere più degli altri."
 example = "Un centrocampista nato nell'aprile 2010 decimo in classifica gioca contro avversari fino a 15 mesi più grandi."
-limit = "Poche partite non bastano per giudicare una carriera: la banda del punteggio mostra quanto è incerta la stima, e l'età è solo uno dei tanti fattori."
+limit = "Poche partite non bastano per giudicare una carriera: la banda del livello mostra quanto è incerta la stima, e l'età è solo uno dei tanti fattori."

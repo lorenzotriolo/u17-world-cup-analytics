@@ -19,7 +19,7 @@ page("metodo", async (root) => {
       .map(([, e]) => e).sort((a, b) => a.title.localeCompare(b.title, lang())).map(entry).join("")}`).join("");
 
   root.insertAdjacentHTML("beforeend", pageHead(t("metodo.h1"), t("metodo.dek")) +
-    block(t("metodo.how"), "", list(["metodo.how_1", "metodo.how_2", "metodo.how_3", "metodo.how_4", "metodo.how_5", "metodo.how_6", "metodo.how_7"])) +
+    block(t("metodo.how"), "", list(["metodo.how_1", "metodo.how_2", "metodo.how_3", "metodo.how_8", "metodo.how_4", "metodo.how_5", "metodo.how_6", "metodo.how_7"])) +
     block(t("metodo.limits"), "", list(["metodo.lim_1", "metodo.lim_2", "metodo.lim_3", "metodo.lim_4"])) +
     block(t("metodo.glossary"), t("metodo.glossary_note"), gloss));
 });

@@ -19,7 +19,8 @@ log = logging.getLogger("u17")
 def update(settings: Settings | None = None, method: str | None = None) -> int:
     """Refit every model on the database, in dependency order, and simulate the tournament. Returns an exit code."""
     from u17 import db, quality
-    from u17.models import gems, obscurity, opponent, performance, roles, scouting, shrinkage, styles, xg
+    from u17.models import (gems, lineups, obscurity, opponent, performance, rating, roles, scouting, shrinkage,
+                            styles, xg)
 
     settings = settings or load_settings()
     if not Path(settings.db_path).exists():
@@ -40,6 +41,8 @@ def update(settings: Settings | None = None, method: str | None = None) -> int:
         opponent.fit(con, beta=settings.model.opp_prior_beta, ridge=settings.model.opp_ridge)
         shrinkage.run(con, method=method or settings.model.method)
         performance.run(con)
+        rating.run(con)
+        lineups.run(con)  # after the rating: the best XI per team picks players by tournament rating
         obscurity.run(con)
         gems.run(con)
         scouting.run(con)

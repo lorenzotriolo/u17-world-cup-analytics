@@ -1,7 +1,7 @@
 import pytest
 
 from u17 import cli, db
-from u17.models import gems, obscurity, opponent, performance, roles, scouting, shrinkage, styles, xg
+from u17.models import gems, lineups, obscurity, opponent, performance, rating, roles, scouting, shrinkage, styles, xg
 
 
 def test_update_without_database_explains_and_fails(settings, capsys):
@@ -16,12 +16,13 @@ def test_update_refits_models_in_dependency_order(settings, monkeypatch):
     calls = []
     for name, mod, fn in [("roles", roles, "assign"), ("xg", xg, "run"), ("opponent", opponent, "fit"),
                           ("shrinkage", shrinkage, "run"), ("performance", performance, "run"),
+                          ("rating", rating, "run"), ("lineups", lineups, "run"),
                           ("obscurity", obscurity, "run"), ("gems", gems, "run"), ("scouting", scouting, "run"),
                           ("styles", styles, "run")]:
         monkeypatch.setattr(mod, fn, lambda *a, _n=name, **k: calls.append(_n))
     monkeypatch.setattr(cli, "_simulate", lambda con, s: calls.append("simulate"))
     assert cli.update(settings) == 0
-    assert calls == ["roles", "xg", "opponent", "shrinkage", "performance", "obscurity", "gems", "scouting",
+    assert calls == ["roles", "xg", "opponent", "shrinkage", "performance", "rating", "lineups", "obscurity", "gems", "scouting",
                      "styles", "simulate"]
 
 

@@ -55,3 +55,16 @@ long_balls_accurate = 0.5
 shot_stopping = 2.0
 keeper_high_claim = 0.5
 keeper_sweeper = 0.5
+
+# Tournament rating (u17.models.rating): what a player did in the tournament, not his estimated level. It uses the
+# role weights above, with these on top (a metric listed here replaces the role weight). Goals and assists weigh more
+# because the rating describes the outcome; the role score keeps xg 1.0 / goals 1.0 for strikers.
+[rating.ST]
+goals = 2.0
+assists = 1.0
+chances_created = 0.5
+big_chances_created = 0.5
+
+[rating.AM_W]
+goals = 1.5
+assists = 1.5

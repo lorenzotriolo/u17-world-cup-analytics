@@ -13,15 +13,15 @@ const LIMIT = 150;
 
 page("giocatori", async (root) => {
   const d = await load("teams", "squads", "players");
-  const [perf, gems, obs, post, xgRows, splits, share, similar, meta, style, styleMap] = await Promise.all([
+  const [perf, gems, obs, post, xgRows, splits, share, similar, meta, style, styleMap, ratings] = await Promise.all([
     optional("player_performance"), optional("hidden_gems"), optional("player_obscurity"), optional("player_metric_post"),
     optional("player_xg"), optional("player_splits"), optional("player_share"), optional("player_similar"), optional("meta", {}),
-    optional("team_style"), optional("team_style_map")]);
+    optional("team_style"), optional("team_style_map"), optional("player_rating")]);
   const xgOf = new Map(xgRows.map((r) => [r.player_id, r]));
   const { names: familyName } = familyNames(style, styleMap);
   const familyOf = new Map(styleMap.map((r) => [r.team_id, r.cluster]));
   const teams = teamIndex(d.teams, d.squads);
-  const people = playerIndex({ players: d.players, player_performance: perf, hidden_gems: gems, player_obscurity: obs });
+  const people = playerIndex({ players: d.players, player_performance: perf, hidden_gems: gems, player_obscurity: obs, player_rating: ratings });
   const byId = new Map(people.map((p) => [p.player_id, p]));
   const pid = new URLSearchParams(location.search).get("p");
 
@@ -56,6 +56,7 @@ page("giocatori", async (root) => {
       [num(p.red_cards ?? 0), t("common.red_cards")],
       ...(xgRows.length ? [[num(xgOf.get(p.player_id)?.xg ?? 0, 2), t("common.xg"), "concept.xg"]] : []),
     ]) + stats([
+      ...(p.rating != null ? [[signed(p.rating, 2), t("common.rating"), "index.rating"]] : []),
       [signed(p.score, 2), t("common.score"), "index.score"],
       [pct(p.p_top20), t("common.p_top20"), "index.p_top20"],
       [p.obscurity != null ? num(p.obscurity, 2) : "–", t("common.obscurity"), "index.obscurity"],
@@ -132,15 +133,25 @@ page("giocatori", async (root) => {
     if (obsRows.length) mount(root.querySelector("#c-obs"), rankedBars(obsRows, { fmt: (x) => num(x, 2) }));
   }
 
-  // ---------- best three per role (the home's team of the tournament links here) ----------
+  // ---------- best five per role, full ranking on request (the home's team of the tournament links here) ----------
   if (!p) {
-    const lead = roleLeaders(people, 3);
+    const TOP = 5;
+    const lead = roleLeaders(people, Infinity);
+    const cols = [{ label: "#" }, { label: t("common.player"), align: "l" }, { label: t("common.team"), align: "l" },
+      { label: t("common.rating"), g: "index.rating" }, { label: t("common.score"), g: "index.score" }];
+    const roleCard = ([role, ps]) => `<div class="rank-wrap"><h3>${esc(t(`role_pl.${role}`))}</h3>${table(cols,
+      ps.map((x, i) => [i + 1, `<a href="?p=${encodeURIComponent(x.player_id)}">${esc(x.name)}</a>${x.gem ? ` <span class="gemtag">${esc(t("common.gem"))}</span>` : ""}`,
+        teamLabel(teams.get(x.team_id)?.code), signed(x.rating, 2), signed(x.score, 2)]),
+      { rowClass: (_, i) => (i >= TOP ? "more" : "") })}${ps.length > TOP
+      ? `<button type="button" class="btn more-btn" aria-expanded="false" data-n="${ps.length}">${esc(t("giocatori.roles_all", { n: ps.length }))}</button>` : ""}</div>`;
     root.insertAdjacentHTML("beforeend", `<div id="ruoli">${block(t("giocatori.roles_h"), t("giocatori.roles_note", { m: TEAM_MIN_MINUTES }),
-      `<div class="roles">${[...lead].filter(([, ps]) => ps.length).map(([role, ps]) => `<div><h3>${esc(t(`role_pl.${role}`))}</h3>${table(
-        [{ label: "#" }, { label: t("common.player"), align: "l" }, { label: t("common.team"), align: "l" },
-         { label: t("common.score"), g: "index.score" }, { label: t("giocatori.roles_ci") }],
-        ps.map((x, i) => [i + 1, `<a href="?p=${encodeURIComponent(x.player_id)}">${esc(x.name)}</a>${x.gem ? ` <span class="gemtag">${esc(t("common.gem"))}</span>` : ""}`,
-          teamLabel(teams.get(x.team_id)?.code), signed(x.score, 2), `${signed(x.lo, 2)} / ${signed(x.hi, 2)}`]))}</div>`).join("")}</div>`)}</div>`);
+      `<div class="roles">${[...lead].filter(([, ps]) => ps.length).map(roleCard).join("")}</div>`)}</div>`);
+    root.querySelectorAll("#ruoli .more-btn").forEach((b) => b.addEventListener("click", () => {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      b.closest(".rank-wrap").classList.toggle("open", open);
+      b.textContent = open ? t("giocatori.roles_less", { k: TOP }) : t("giocatori.roles_all", { n: b.dataset.n });
+    }));
     if (location.hash === "#ruoli") root.querySelector("#ruoli").scrollIntoView();  // the block did not exist when the page loaded
   }
 

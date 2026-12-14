@@ -7,7 +7,7 @@ units = column across the pitch (1 and 9 at the touchlines, 5 in the middle).
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import duckdb
@@ -35,9 +35,14 @@ class RolesConfig:
     weights: dict[str, dict[str, float]]
     rate_metrics: tuple[str, ...]
     defensive_metrics: tuple[str, ...] = ()
+    rating: dict[str, dict[str, float]] = field(default_factory=dict)  # extra weights of the tournament rating
 
     def metrics(self) -> set[str]:
         return {m for w in self.weights.values() for m in w}
+
+    def rating_weights(self, role: str) -> dict[str, float]:
+        """Weights of the tournament rating: the role weights, with the [rating.<role>] ones on top."""
+        return {**self.weights.get(role, {}), **self.rating.get(role, {})}
 
 
 def load_config(path: Path = Path("config/roles.toml")) -> RolesConfig:
@@ -45,7 +50,8 @@ def load_config(path: Path = Path("config/roles.toml")) -> RolesConfig:
         raw = tomllib.load(f)
     return RolesConfig(weights={r: {m: float(v) for m, v in w.items()} for r, w in raw["roles"].items()},
                        rate_metrics=tuple(raw.get("rate_metrics", [])),
-                       defensive_metrics=tuple(raw.get("defensive_metrics", [])))
+                       defensive_metrics=tuple(raw.get("defensive_metrics", [])),
+                       rating={r: {m: float(v) for m, v in w.items()} for r, w in raw.get("rating", {}).items()})
 
 
 def role_for_position(pos: int | None) -> str | None:
