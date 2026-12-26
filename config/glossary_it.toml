@@ -42,7 +42,7 @@ limit = "Esclude anche riserve forti che hanno giocato poco."
 title = "Indice 100 = media"
 what = "Un modo per confrontare gruppi diversi: 100 è la media di tutto il torneo."
 read = "120 = il 20% sopra la media; 80 = il 20% sotto."
-example = "Possesso a 110 per le squadre ancora in corsa: tengono la palla più della media."
+example = "Possesso a 110 per le semifinaliste: tengono la palla più della media."
 limit = "Dice se un gruppo è sopra o sotto la media, non perché."
 
 [concept.map]
@@ -57,11 +57,11 @@ title = "Famiglia di stile"
 what = "Un gruppo di squadre che giocano in modo simile, trovato automaticamente dai dati."
 read = "Il nome della famiglia dice in cosa si distingue di più dalla media (↑ sopra la media, ↓ sotto la media)."
 example = "\"Possesso palla ↑ · Lanci lunghi ↓\": squadre che costruiscono palla a terra."
-limit = "Con 3-7 partite a squadra le famiglie possono cambiare quando arrivano nuove partite."
+limit = "Ogni squadra ha giocato solo da 3 a 8 partite: una squadra al confine potrebbe stare anche nella famiglia vicina."
 
 [concept.strength]
 title = "Forza stimata"
-what = "Quanto una squadra segna e subisce rispetto alle altre, tenendo conto di chi ha incontrato. Si parte dal ranking FIFA e lo si aggiorna con i risultati."
+what = "Quanto una squadra segna e subisce rispetto alle altre, tenendo conto di chi ha incontrato. Si parte da quello che si sapeva prima del via (risultati Under 17 dei due anni precedenti, ranking FIFA, storia al Mondiale U17, club dei giocatori) e si aggiorna a ogni partita."
 read = "Attacco alto = segna più del previsto; difesa alta = subisce meno del previsto."
 example = "Una squadra che ha battuto solo avversari deboli sale meno di una che ha battuto squadre forti."
 limit = "Poche partite: una goleada pesa ancora molto."

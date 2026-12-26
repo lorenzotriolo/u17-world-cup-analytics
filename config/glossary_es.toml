@@ -40,7 +40,7 @@ limit = "También deja fuera a suplentes buenos que han jugado poco."
 title = "Índice 100 = media"
 what = "Una manera de comparar grupos distintos: 100 es la media de todo el torneo."
 read = "120 = un 20% por encima de la media; 80 = un 20% por debajo."
-example = "Posesión a 110 para las selecciones que siguen vivas: tienen el balón más que la media."
+example = "Posesión a 110 para las semifinalistas: tienen el balón más que la media."
 limit = "Dice si un grupo está por encima o por debajo de la media, no por qué."
 
 [concept.map]
@@ -55,11 +55,11 @@ title = "Familia de estilo"
 what = "Un grupo de selecciones que juegan parecido, encontrado automáticamente a partir de los datos."
 read = "El nombre de la familia dice en qué se distingue más de la media (↑ más de lo habitual, ↓ menos de lo habitual)."
 example = "\"Posesión ↑ · Balones largos ↓\": selecciones que construyen con el balón por el suelo."
-limit = "Con 3-7 partidos por selección las familias pueden cambiar cuando llegan partidos nuevos."
+limit = "Cada selección jugó solo entre 3 y 8 partidos: una selección en el límite podría estar también en la familia vecina."
 
 [concept.strength]
 title = "Fuerza estimada"
-what = "Cuánto marca y encaja una selección respecto a las demás, teniendo en cuenta contra quién jugó. Se parte del ranking FIFA y se actualiza con los resultados."
+what = "Cuánto marca y encaja una selección respecto a las demás, teniendo en cuenta contra quién jugó. Se parte de lo que se sabía antes del inicio (resultados Sub-17 de los dos años anteriores, ranking FIFA, historial en el Mundial Sub-17, clubes de los jugadores) y se actualiza con cada partido."
 read = "Ataque alto = marca más de lo previsto; defensa alta = encaja menos de lo previsto."
 example = "Una selección que solo ganó a rivales débiles sube menos que una que ganó a selecciones fuertes."
 limit = "Pocos partidos: una goleada todavía pesa mucho."

@@ -40,7 +40,7 @@ limit = "It also leaves out strong substitutes who played little."
 title = "Index 100 = average"
 what = "A way to compare different groups: 100 is the average of the whole tournament."
 read = "120 = 20% above average; 80 = 20% below."
-example = "Possession at 110 for the teams still in: they keep the ball more than average."
+example = "Possession at 110 for the semi-finalists: they keep the ball more than average."
 limit = "It says whether a group is above or below average, not why."
 
 [concept.map]
@@ -55,11 +55,11 @@ title = "Style family"
 what = "A group of teams that play alike, found automatically from the data."
 read = "The family name says where it differs most from the average (↑ more than usual, ↓ less than usual)."
 example = "\"Possession ↑ · Long balls ↓\": teams that build up on the ground."
-limit = "With 3-7 matches per team the families can change as new matches arrive."
+limit = "Each team played only 3 to 8 matches: a borderline team could belong to the next family too."
 
 [concept.strength]
 title = "Estimated strength"
-what = "How much a team scores and concedes compared with the others, taking into account who it played. It starts from the FIFA ranking and is updated with the results."
+what = "How much a team scores and concedes compared with the others, taking into account who it played. It starts from what was known before kick-off (U17 results of the previous two years, FIFA ranking, U17 World Cup history, players' clubs) and is updated with every match."
 read = "High attack = scores more than expected; high defence = concedes less than expected."
 example = "A team that beat only weak opponents rises less than one that beat strong teams."
 limit = "Few matches: a thrashing still weighs a lot."
