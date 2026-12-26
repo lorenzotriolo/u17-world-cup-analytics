@@ -1,0 +1,16 @@
+{
+ "n": 104,
+ "decided": 86,
+ "called": 61,
+ "ko_n": 32,
+ "ko_called": 24,
+ "log_loss": 0.8731,
+ "base_log_loss": 1.0339,
+ "p_strongest": {
+  "Brazil": 0.461,
+  "Spain": 0.355,
+  "Italy": 0.092,
+  "France": 0.034,
+  "Senegal": 0.03
+ }
+}

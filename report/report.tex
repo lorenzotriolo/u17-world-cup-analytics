@@ -55,7 +55,7 @@ all 104 matches, 3{,}005 shots, 1{,}008 players), we read the same matches in tw
 \emph{level}, which shrink every estimate towards what is expected and carry their uncertainty, and a description
 of \emph{what happened}. For teams, a hierarchical Poisson model refitted after every round ranks the champions,
 Italy, only third, behind Brazil and Spain; Italy started as fifth favourite (5.9\%), reached the final at 41\% and
-beat Spain 3--1. For players, the two readings agree well (rank correlation 0.86 over 534 players with at least
+beat Spain 3--1. Match by match the forecasts hold up: the favourite advanced in 24 of the 32 knockout matches. For players, the two readings agree well (rank correlation 0.86 over 534 players with at least
 180 minutes), but only ten of the twenty best players overlap: the gap is goals, which over so few matches are
 hard to tell from chance. The team of the tournament, built from the descriptive rating with at most three players
 per nation and one per nation in each role, has four players from the two finalists and three from Mali. Finally,
@@ -143,7 +143,7 @@ penalised for defending less often.
 for defensive ones; values are reported at $o_k=0$, an average opponent.
 \item \emph{Goalkeepers.} Rated first on saves, the best keepers all played for weak teams. The final model compares
 goals conceded with the goals expected from the shots on target faced (xG recalibrated on target): goals prevented
-$= 1 - e^{\theta_i}$. The correlation between keeper score and team strength fell from 0.42 to 0.12.
+$= 1 - e^{\theta_i}$. The correlation between keeper score and team strength fell from 0.42 with the first version to 0.26.
 \end{itemize}
 For each posterior draw, each metric is $z$-scored across the role and the \emph{role score} is the weighted mean
 with the weights of Table~\ref{tab:weights}. We report its posterior mean, a 90\% interval and $P(\text{top
@@ -213,11 +213,11 @@ number of families is chosen by BIC~\cite{bic}.
 
 \subsection{\RQ1: did the strongest team win?}
 
-No. Table~\ref{tab:strength} compares the posterior before kick-off with the final one. Italy rises from 1.09 to
-1.51, the largest gain among the leading teams, but stays third behind Brazil (1.79), who went out in the
+Probably not. Table~\ref{tab:strength} compares the posterior before kick-off with the final one. Italy rises from
+1.09 to 1.51, the second largest gain of the tournament after Brazil's, but only to third place, behind Brazil (1.79), who went out in the
 quarter-finals against Italy on penalties after a goalless draw, and Spain (1.72), whose estimate fell from 1.83 after
-the 1--3 final. The intervals of the top four overlap widely: a knockout run of five matches, two of them decided on
-penalties, cannot separate them. On the scale of the table, a difference of 0.69 means twice as many goals expected.
+the 1--3 final. The intervals of the top four overlap widely: Brazil is the strongest team in 46\% of the posterior draws, Spain in
+36\% and Italy in 9\%. A knockout run of five matches, one of them decided on penalties, cannot separate them. On the scale of the table, a difference of 0.69 means twice as many goals expected.
 
 \begin{table}[tbp]
 \centering\small
@@ -247,6 +247,13 @@ then doubled at each round: 21.8\% after the quarter-finals, 41.0\% before the f
 even match, and the less likely side won 3--1. Senegal beat France 1--0 for third place. Against pre-tournament
 expectations the largest overachievers were Italy (3.8 rounds further than expected), Senegal (2.2) and Spain (2.1);
 Vietnam, Romania, Cameroon and Tanzania went out in the group stage while expected to pass it.
+
+How good were the forecasts? We score each of the 104 matches with the model fitted only on what was played before its
+round. In the 86 matches with a winner after 90 minutes the favourite won 61 times (71\%); in the 32 knockout matches,
+shoot-outs included, it advanced 24 times. The mean log loss of win, draw and loss is 0.87, against 1.03 for a
+forecast that only knows how often matches are drawn. So level is visible in single matches, but a title takes eight
+of them: even the pre-tournament favourite, Spain, had a 13\% chance. The check is retrospective: each fit uses
+earlier matches only, but the model itself was settled while the tournament was being played.
 
 \begin{figure}[tbp]
 \centering
@@ -280,8 +287,8 @@ Vietnam, Romania, Cameroon and Tanzania went out in the group stage while expect
 \end{figure}
 
 How the semi-finalists played is consistent with level more than with a single style. They averaged 53\%
-possession and 17.2 shots per match, against 49\% and 13.9 for the other teams, and took 65\% of their shots from
-inside the box against 56\%. Yet they belong to two different style families: Italy, Senegal and France to the large
+possession and 17.2 shots per match, against 48\% and 13.3 for the other teams, and took 65\% of their shots from
+inside the box against 55\%. Yet they belong to two different style families: Italy, Senegal and France to the large
 family that plays more in the opposition half, Spain to a smaller one, with Brazil and Mali, that pushes possession,
 shots and pressing much further. With so few matches the number of families moved between five and six from one
 round to the next, so families are best read as regions of the style map.
@@ -289,8 +296,8 @@ round to the next, so families are best read as regions of the style map.
 \subsection{\RQ2: does what players did reflect how good they are?}
 
 Mostly, and the exceptions are instructive. Figure~\ref{fig:level} places the 534 players with at least 180 minutes
-on both measures. The rank correlation is 0.86; within roles it goes from 0.80 for goalkeepers and 0.83 for strikers
-and wingers to 0.90--0.93 for defenders and central midfielders, whose metrics (passes, recoveries, duels) are
+on both measures. The rank correlation is 0.86; within roles it goes from 0.67 for goalkeepers and 0.82--0.84 for strikers and
+wingers to 0.88--0.93 for defenders and central midfielders, whose metrics (passes, recoveries, duels) are
 frequent and so carry more information per match. At the top the two lists part: only ten players are in the
 twenty best of both.
 
@@ -329,7 +336,7 @@ scorer, Senegal's Sega Mbodji (eight goals), is an average winger by level ($-0.
 the final but played 359 minutes, four times from the bench: 0.64, 21st of 118 attacking midfielders. Goalkeepers
 show the opposite pattern for a different reason: Italy's Carlo Galliera is first in his role on both measures, but
 his level interval runs from $-0.71$ to 1.26, because a handful of matches says little about shot stopping, while
-his rating (2.22) also counts 720 minutes of work in seven matches. Players with few minutes move the other way:
+his rating (2.22) also counts 720 minutes of work in eight matches. Players with few minutes move the other way:
 Tanzania's Issa Chole has the highest level of the tournament (1.51, interval 0.99 to 2.08) after 270 minutes, but
 three group matches give a rating of 0.92.
 

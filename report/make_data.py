@@ -7,6 +7,7 @@ letters outside the T1 font encoding are reduced to their base letter, so pdflat
 """
 import csv
 import json
+import math
 import os
 import subprocess
 import unicodedata
@@ -209,6 +210,55 @@ def radar_nodes(labels) -> str:
     return "".join(out)
 
 
+def forecast_games(con, cache=Path("data/sim_cache")):
+    """Every match with the 90-minute probabilities (home, draw, away) of the last fit made before it was played:
+    the cached posteriors of `u17 simulate`, one per checkpoint, each fitted on earlier matches only."""
+    from u17.models import team_bayes as tb
+
+    cps = tb.checkpoints(con)
+    games = con.execute("""select home_id, away_id, home_goals, away_goals, pens_home, pens_away, stage, kickoff_utc
+                           from matches where status = 'finished' and home_goals is not null""").fetchall()
+    out = []
+    for cp, nxt in zip(cps, [c.cutoff_utc for c in cps[1:]] + [None]):
+        window = [g for g in games if tb._ts(g[7]) >= cp.cutoff_utc and (nxt is None or tb._ts(g[7]) < nxt)]
+        if not window:
+            continue
+        post = tb.load(next(cache.glob(f"{cp.key}-*.npz")))  # simulate keeps one fit per checkpoint
+        out += [dict(p=tb.outcome_probs(post, h, a), home_goals=hg, away_goals=ag,
+                     pens=None if ph is None else (ph, pa), stage=stage)
+                for h, a, hg, ag, ph, pa, stage, _ in window]
+    return out
+
+
+def forecast_score(games) -> dict:
+    """How the match forecasts did: favourites that won (matches with a winner in 90 minutes), favourites that
+    advanced (knockout matches, shoot-outs included), and log loss against knowing only how often matches are drawn."""
+    result = [0 if g["home_goals"] > g["away_goals"] else 1 if g["home_goals"] == g["away_goals"] else 2 for g in games]
+    draw = result.count(1) / len(games)
+    base = ((1 - draw) / 2, draw, (1 - draw) / 2)
+    fav = [0 if g["p"][0] >= g["p"][2] else 2 for g in games]
+    through = [r if r != 1 else None if not g["pens"] else 0 if g["pens"][0] > g["pens"][1] else 2
+               for g, r in zip(games, result)]
+    ko = [i for i, g in enumerate(games) if g["stage"] != "group"]
+    return dict(n=len(games), decided=len(games) - result.count(1),
+                called=sum(f == r for f, r in zip(fav, result)),
+                ko_n=len(ko), ko_called=sum(fav[i] == through[i] for i in ko),
+                log_loss=round(-sum(math.log(g["p"][r]) for g, r in zip(games, result)) / len(games), 4),
+                base_log_loss=round(-sum(math.log(base[r]) for r in result) / len(games), 4))
+
+
+def p_strongest(con, cache=Path("data/sim_cache")) -> dict:
+    """Share of the draws of the last fit in which each tournament team has the highest overall strength."""
+    from u17.models import team_bayes as tb
+
+    post = tb.load(next(cache.glob(f"{tb.checkpoints(con)[-1].key}-*.npz")))
+    names = {t: n.replace(" U17", "") for t, n in con.execute("select team_id, name from teams").fetchall()}
+    cols = [i for i, t in enumerate(post.team_ids) if t in names]
+    best = (post.att + post.de)[:, cols].argmax(axis=1).tolist()
+    share = {names[post.team_ids[c]]: best.count(j) / len(best) for j, c in enumerate(cols)}
+    return {t: round(v, 3) for t, v in sorted(share.items(), key=lambda x: -x[1]) if v >= 0.01}
+
+
 def write(name, rows, sep=","):
     with open(OUT / name, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter=sep)
@@ -228,6 +278,8 @@ if __name__ == "__main__":
     (OUT / "level_labels.tex").write_text(level_labels(con), encoding="utf-8")
     (OUT / "xi.tex").write_text(xi_nodes(team_of_tournament()), encoding="utf-8")
     (OUT / "radar_labels.tex").write_text(radar_nodes(radar_labels(con)), encoding="utf-8")
+    checks = dict(forecast_score(forecast_games(con)), p_strongest=p_strongest(con))
+    (OUT / "forecast.json").write_text(json.dumps(checks, indent=1, ensure_ascii=False), encoding="utf-8")
     for old in OUT.glob("radar_labels.csv"):
         old.unlink()
     print("wrote", *sorted(p.name for p in OUT.iterdir()))

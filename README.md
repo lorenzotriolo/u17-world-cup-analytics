@@ -21,6 +21,7 @@ within wide intervals.
 | Champions | **Italy**, 3–1 against Spain in the final (13 December); Senegal third |
 | Italy's odds | 5.9% before kick-off (fifth favourite), 41% before the final |
 | Strongest team for the model | Brazil, out in the quarter-finals on penalties against Italy; Italy third |
+| Match forecasts, each from earlier matches only | the favourite advanced in 24 of 32 knockout matches and won 61 of the 86 matches with a winner |
 | What players did vs how good they are | rank correlation 0.86, but only 10 of the 20 best overlap: the gap is goals |
 | Hidden gems | 27, 15 of them from African teams |
 | Born in 2009, the first eligible year | 79%, yet the younger players perform almost as well once selected |

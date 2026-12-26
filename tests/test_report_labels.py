@@ -90,3 +90,27 @@ def test_title_race_rows_follow_the_checkpoints_in_order():
     rows = md.title_race(con, ["Italy", "Spain"])
     assert [r["step"] for r in rows] == [0, 1]
     assert rows[0]["Italy"] == 5.9 and rows[1]["Spain"] == 18.0
+
+
+def _game(p, hg, ag, pens=None, stage="group"):
+    return dict(p=p, home_goals=hg, away_goals=ag, pens=pens, stage=stage)
+
+
+def test_forecast_score_counts_favourites_only_where_somebody_won():
+    s = md.forecast_score([_game((0.6, 0.2, 0.2), 2, 0), _game((0.6, 0.2, 0.2), 0, 1), _game((0.6, 0.2, 0.2), 1, 1)])
+    assert (s["n"], s["decided"], s["called"]) == (3, 2, 1)
+    assert (s["ko_n"], s["ko_called"]) == (0, 0)
+
+
+def test_forecast_score_a_shootout_counts_for_the_team_that_advances():
+    s = md.forecast_score([_game((0.5, 0.3, 0.2), 0, 0, pens=(3, 2), stage="qf"),
+                           _game((0.5, 0.3, 0.2), 0, 0, pens=(2, 3), stage="qf")])
+    assert (s["decided"], s["ko_n"], s["ko_called"]) == (0, 2, 1)
+
+
+def test_forecast_score_log_loss_against_the_symmetric_base_rate():
+    games = [_game((0.5, 0.25, 0.25), 1, 0), _game((0.25, 0.5, 0.25), 0, 0)]
+    s = md.forecast_score(games)
+    assert abs(s["log_loss"] - 0.6931) < 1e-3
+    # one draw in two matches: base rate 0.25 / 0.5 / 0.25
+    assert abs(s["base_log_loss"] - (1.3863 + 0.6931) / 2) < 1e-3
