@@ -300,6 +300,7 @@ export const T = /*T*/{
     "axis_y": "De abajo arriba: {d}.",
     "more": "más {f}",
     "less": "menos {f}",
+    "fewer": "menos {f}",
     "families": "Las familias",
     "families_note": "Cuánto se aleja cada familia de la media del torneo: las barras a la derecha están por encima de la media, a la izquierda por debajo.",
     "trends": "Qué cambia en el torneo",

@@ -5,7 +5,7 @@ import { countryName, esc, flag, gi, num, signed } from "../ui.js";
 import { PIZZA_MIN_MINUTES, RANK_MIN_MINUTES, playerIndex, playerPercentiles, postIndex, teamIndex, teamStatus } from "../model.js";
 import { mount, pizza, rankedBars, splitBars, stylePanel } from "../charts.js";
 import { XI_CAP, formationPicker, pizzaOpts, playerCard, teamOfTournament, toSlices } from "./common.js";
-import { PHASE_MIN_MINUTES, TEAM_MIN_MINUTES, bestPlayer, podium, topScorers } from "../outcome.js";
+import { PHASE_MIN_MINUTES, TEAM_MIN_MINUTES, bestPlayer, placeOf, podium, topScorers } from "../outcome.js";
 
 page("home", async (root) => {
   const d = await load("teams", "squads", "matches", "players", "player_performance", "hidden_gems",
@@ -57,8 +57,8 @@ page("home", async (root) => {
       ${pod ? champHtml : `<h1>${esc(t("home.h1"))}</h1>`}
       <p class="dek">${esc(t(pod ? "home.dek_over" : "home.dek", { players: num(nPlayers), teams: d.squads.length }))}</p>
       <div class="wall" role="list">${wall.map((s) => {
-        const st = status.get(s.team_id), champ = pod?.champion === s.team_id;
-        const state = champ ? t("common.place_1") : st?.alive ? t("common.alive") : t("common.out");
+        const st = status.get(s.team_id), place = placeOf(pod, s.team_id), champ = place === 1;
+        const state = place ? t(`common.place_${place}`) : st?.alive ? t("common.alive") : t("common.out");
         return `<a role="listitem" class="${champ ? "champ" : st?.alive ? "" : "out"}" href="squadra.html?t=${s.team_code}"
           aria-label="${esc(countryName(s.team_code))}, ${esc(state)}">
           <img src="vendor/flags/${s.iso2}.svg" alt=""><span class="nm">${esc(countryName(s.team_code))}</span></a>`;

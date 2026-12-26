@@ -1,6 +1,7 @@
 // Tournament logic shared by pages: team lookup, who is still alive, style family names, player index.
 import { t } from "./i18n/index.js";
 import { countryName } from "./ui.js";
+import { moreLessKey } from "./layout.js";
 import { winner } from "./outcome.js";
 
 export { winner };
@@ -66,7 +67,7 @@ export function familyNames(teamStyle, styleMap) {
   const names = new Map();
   for (const [c, p] of prof) {
     const top = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
-    const parts = top.map(([f, z]) => t(z > 0 ? "stili.more" : "stili.less", { f: t(`feature_short.${f}`) }));
+    const parts = top.map(([f, z]) => t(moreLessKey(f, z), { f: t(`feature_short.${f}`) }));
     const label = parts.join(", ");
     names.set(c, label.charAt(0).toUpperCase() + label.slice(1));
   }

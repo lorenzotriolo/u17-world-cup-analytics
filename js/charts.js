@@ -1,6 +1,6 @@
 // Chart kit on Observable Plot (global `Plot`, loaded as a classic script with d3).
 // Rules: ≤ 3 hues per chart, one axis, thin marks, tooltips on hover, redraw on resize, numbers in the page language.
-import { stackLabels } from "./layout.js";
+import { labelPoint, stackLabels } from "./layout.js";
 import { locale } from "./i18n/index.js";
 import { esc } from "./ui.js";
 
@@ -300,11 +300,14 @@ export function raceLines(series, xLabels, { fmt = (v) => `${Math.round(100 * v)
     const rows = series.flatMap((s) => s.points.map((p) => ({ ...p, label: s.label })));
     const narrow = width < 560, tight = narrow || width / xLabels.length < 90;  // tight: tick labels would touch
     const H = narrow ? 340 : 380, mt = 20, mb = tight ? 78 : 40, ymax = Math.max(0.05, ...rows.map((r) => r.y)) * 1.05;
-    // direct labels at the line ends, pushed apart so they never overlap (computed in pixels, drawn in data units)
+    // direct labels at the line ends, pushed apart so they never overlap (computed in pixels, drawn in data units);
+    // teams already out all end at zero: those that got to 10% are named at their peak (on a phone only the top three), the others by the tooltip
     const h = H - mt - mb, gap = narrow ? 13 : 15;
     const toPx = (v) => mt + h * (1 - v / ymax), toV = (px) => ymax * (1 - (px - mt) / h);
-    const ends = series.filter((s) => s.tier !== "ctx" && s.points.length)
-      .map((s) => ({ ...s.points[s.points.length - 1], s, label: s.label }))
+    const named = series.filter((s) => s.tier !== "ctx" && s.points.length)
+      .map((s) => ({ ...labelPoint(s.points), s, label: s.label }));
+    const peaks = named.filter((e) => !e.end && e.y >= 0.1 && (!narrow || e.s.tier !== "hl"));
+    const ends = named.filter((e) => e.end)
       .sort((a, b) => b.y - a.y).map((e) => ({ ...e, py: toPx(e.y) }));
     stackLabels(ends.map((e) => e.py), gap, mt + h).forEach((py, i) => { ends[i].py = py; });
     const order = [...series].sort((a, b) => (b.tier === "ctx") - (a.tier === "ctx"));  // context first, underneath
@@ -318,6 +321,9 @@ export function raceLines(series, xLabels, { fmt = (v) => `${Math.round(100 * v)
         P().dot(ends, { x: "x", y: "y", r: 4, fill: (d) => stroke(d.s), stroke: c.paper, strokeWidth: 1.5 }),
         P().text(ends, { x: "x", y: (d) => toV(d.py), text: (d) => `${d.label} ${fmt(d.y)}`, textAnchor: "start", dx: 9,
           fill: c.ink, fontSize: narrow ? 11 : 12 }),
+        P().dot(peaks, { x: "x", y: "y", r: 4, fill: (d) => stroke(d.s), stroke: c.paper, strokeWidth: 1.5 }),
+        P().text(peaks, { x: "x", y: "y", text: (d) => `${d.label} ${fmt(d.y)}`, textAnchor: "end", dx: -7, dy: -8,
+          fill: c.ink, stroke: c.paper, strokeWidth: 4, fontSize: narrow ? 11 : 12 }),
         P().tip(rows, P().pointer({ x: "x", y: "y", title: (d) => `${d.label}
 ${d.x}: ${fmt(d.y)}` })),
       ],

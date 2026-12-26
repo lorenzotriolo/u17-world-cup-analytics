@@ -2,6 +2,7 @@ import { page } from "../shell.js";
 import { load } from "../data.js";
 import { lang, t } from "../i18n/index.js";
 import { block, esc, gTitle, num, pageHead } from "../ui.js";
+import { moreLessKey } from "../layout.js";
 import { familyNames, teamIndex } from "../model.js";
 import { divergingBars, dotCompare, mount, stylePanel } from "../charts.js";
 
@@ -27,7 +28,7 @@ page("stili", async (root) => {
     const scores = d.team_style_map.map((r) => r[pc]);
     const top = features.map((f) => [f, corr(scores, ids.map((id) => z.get(`${id}|${f}`) ?? 0))])
       .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
-    return top.map(([f, c]) => (c > 0 ? t("stili.more", { f: short(f) }) : t("stili.less", { f: short(f) }))).join(` ${t("stili.and")} `);
+    return top.map(([f, c]) => t(moreLessKey(f, c), { f: short(f) })).join(` ${t("stili.and")} `);
   };
 
   // ---- family panels
