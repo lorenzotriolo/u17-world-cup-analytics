@@ -160,3 +160,13 @@ def test_build_reads_the_database(con):
     assert [x["player_id"] for x in out["young_stars"]] == ["p6"]
     assert {f["cluster"] for f in out["families"]} == {0, 2}
     assert "dob" not in str(out) and "born" not in str(out)  # no dates leave the machine
+
+
+def test_slope_interval_widens_when_teammates_are_alike():
+    """Thirty teams of ten: age and level are shared inside a team, so there are 30 cases, not 300."""
+    rows = [dict(role="CM", aq=1 + (k % 8), months=3 * (k % 8) + i % 3, score=(k * 7 % 11) / 10 + 0.01 * (i % 4),
+                 team=f"T{k}") for k in range(30) for i in range(10)]
+    grouped = rae.performance(rows)["slope_per_year"]
+    alone = rae.performance([{**r, "team": None} for r in rows])["slope_per_year"]
+    assert grouped["value"] == pytest.approx(alone["value"])
+    assert grouped["hi"] - grouped["lo"] > 2 * (alone["hi"] - alone["lo"])

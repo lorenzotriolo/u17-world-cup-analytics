@@ -13,7 +13,7 @@ they faced. It was updated after every matchday. The tournament is over and **It
 ## Highlights
 
 The paper asks one question: **how much of what a single youth tournament shows reflects real level, and how
-much is chance and context?** One tournament shows clearly who played well, but it ranks teams and players only
+much is chance and context?** One tournament shows who played well, but it ranks teams and players only
 within wide intervals.
 
 | | |
@@ -21,9 +21,9 @@ within wide intervals.
 | Champions | **Italy**, 3–1 against Spain in the final (13 December); Senegal third |
 | Italy's odds | 5.9% before kick-off (fifth favourite), 41% before the final |
 | Strongest team for the model | Brazil, out in the quarter-finals on penalties against Italy; Italy third |
-| Match forecasts, each from earlier matches only | the favourite advanced in 24 of 32 knockout matches and won 61 of the 86 matches with a winner |
-| What players did vs how good they are | rank correlation 0.86, but only 10 of the 20 best overlap: the gap is goals |
-| Hidden gems | 27, 15 of them from African teams |
+| Match forecasts, each from earlier matches only | the favourite advanced in 24 of 32 knockout matches and won 61 of the 86 matches with a winner; the better team in the senior FIFA ranking did so in 23 and 66 |
+| What players did vs how good they are | rank correlation 0.88, but on the same matches: equally good players would already give about 0.73, and group-stage ratings say little about knockout ones (0.28) |
+| Hidden gems | 22, 13 of them from African teams |
 | Born in 2009, the first eligible year | 79%, yet the younger players perform almost as well once selected |
 
 **The model's team of the tournament** (4-3-3, tournament rating, at most three players per nation):
@@ -72,7 +72,7 @@ flowchart LR
 | Team strength | Hierarchical Bayesian Poisson model of attack and defence, centred on senior FIFA ranking, U-17 history and club level. Refitted after every round. |
 | Tournament simulation | 20,000 runs of the remaining fixtures, one posterior draw per run, so the uncertainty about each team is carried into the odds. |
 | Expected goals (xG) | Regularised logistic regression on shot maps (distance, angle, header, set piece, fast break), validated by match. |
-| Player metrics | Hierarchical shrinkage per role: few minutes keep the estimate near the role average. Counts are adjusted for the opponent's strength, defensive counts for the opponent's possession. |
+| Player metrics | Hierarchical shrinkage per role: few minutes keep the estimate near the role average, and a metric that varies more from match to match gets a wider interval. Counts are adjusted for the opponent's strength, defensive counts for the opponent's possession. |
 | Goalkeepers | Goals prevented: goals conceded against the goals expected from the shots on target faced. |
 | Tournament rating | What a player did: per-90 production and totals, with two matches of role average added, goals and assists counted in full, knockout matches weighted a little more. Also computed per phase. |
 | Similar players | Cosine similarity between standardised role profiles, built from the shrunk estimates. |
@@ -92,7 +92,8 @@ uv run u17 serve         # open http://127.0.0.1:8600
 ```
 
 `uv run u17 simulate` re-runs only the simulation and prints the title odds.
-`uv run python report/make_data.py` refreshes the paper's charts after an update.
+`uv run python report/make_data.py` refreshes the paper's charts after an update, and
+`uv run python report/checks.py` recomputes the numbers behind its caveats.
 
 ## Data
 

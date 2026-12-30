@@ -266,3 +266,48 @@ def test_count_model_uses_the_exposure_column(rng):
     hard_mean = np.mean([post[f"k{i}"]["mean_p90"] for i in range(15)])
     easy_mean = np.mean([post[f"k{i}"]["mean_p90"] for i in range(15, 30)])
     assert hard_mean > easy_mean
+
+
+def _matches(rng, dispersion: float, players: int = 60, matches: int = 6, mean: float = 8.0) -> pl.DataFrame:
+    """Players with different true rates; variance between a player's matches = dispersion x mean."""
+    rate = mean * np.exp(0.3 * rng.normal(size=players))
+    shape = np.repeat(rate, matches) / dispersion
+    y = rng.gamma(shape, dispersion)
+    return pl.DataFrame(dict(player_id=np.repeat([f"p{i}" for i in range(players)], matches).tolist(),
+                             role=["CM"] * (players * matches), minutes=[90.0] * (players * matches),
+                             value=y.tolist(), opp_weakness=rng.normal(size=players * matches).tolist()))
+
+
+@pytest.mark.parametrize("true", [0.3, 1.0, 2.0])
+def test_dispersion_measures_variation_between_a_players_matches(rng, true):
+    assert sh.dispersion(_matches(rng, true), "count")["CM"] == pytest.approx(true, rel=0.2)
+
+
+def test_dispersion_of_a_rate_is_one_for_plain_binomial_counts(rng):
+    n = np.full(360, 30)
+    p = np.repeat(rng.uniform(0.6, 0.9, 60), 6)
+    df = pl.DataFrame(dict(player_id=np.repeat([f"p{i}" for i in range(60)], 6).tolist(), role=["CB"] * 360,
+                           minutes=[90.0] * 360, successes=rng.binomial(n, p).tolist(), attempts=n.tolist(),
+                           opp_weakness=[0.0] * 360))
+    assert sh.dispersion(df, "rate")["CB"] == pytest.approx(1.0, rel=0.2)
+
+
+def test_dispersion_falls_back_to_one_without_repeated_matches(rng):
+    assert sh.dispersion(_matches(rng, 2.0, matches=1), "count") == {"CM": 1.0}
+
+
+def test_noisier_metric_gives_wider_intervals_and_a_steady_one_is_not_flattened(rng):
+    def fit(true):
+        df = _matches(rng, true, players=40, matches=4)
+        ids = df["player_id"].unique(maintain_order=True).to_list()
+        s = sh.summarize(sh.fit_count_metric(df, draws=300), ids)
+        return (s["hi90"] - s["lo90"]).mean(), s["mean_p90"].std()
+
+    (steady_width, steady_sd), (noisy_width, _) = fit(0.3), fit(3.0)
+    assert noisy_width > 1.5 * steady_width
+    assert steady_sd > 1.5  # true sd of the rates is about 2.5
+
+
+def test_dispersion_of_rare_events_is_not_biased_by_the_opponent_effect(rng):
+    df = pl.DataFrame(base_rows(rng, n_players=600, matches=4, rate=0.3, opp=[-1.2, 0.0, 0.4, 1.2], gamma=1.2))
+    assert sh.dispersion(df, "count")["ST"] == pytest.approx(1.0, abs=0.08)

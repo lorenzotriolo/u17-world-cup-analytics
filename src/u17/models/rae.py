@@ -23,6 +23,7 @@ import math
 from collections.abc import Iterable
 
 import duckdb
+import numpy as np
 from scipy import stats
 
 Z90 = 1.645
@@ -145,9 +146,18 @@ def band_of(aq: int) -> int:
     return min((aq - 1) // 2, 4)
 
 
+def clustered_slope(x, y, groups) -> tuple[float, float]:
+    """Least-squares slope of y on x and its standard error clustered by group (team-mates resemble each other)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    x, y = x - x.mean(), y - y.mean()
+    b = (x @ y) / (x @ x)
+    _, g = np.unique(groups, return_inverse=True)
+    return float(b), math.sqrt((np.bincount(g, x * (y - b * x)) ** 2).sum()) / float(x @ x)
+
+
 def performance(rows: list[dict]) -> dict:
-    """rows: {role, aq, months, score}. Mean score per half-year band and per role x band, the score change per year
-    younger (linear fit on months), and players born in 2010 or later against those born in 2009."""
+    """rows: {role, aq, months, score, team}. Mean score per half-year band and per role x band, the score change per year
+    younger (linear fit on months, interval clustered by team when the team is known), and players born in 2010 or later against those born in 2009."""
     bands = sorted({band_of(r["aq"]) for r in rows})
     by_band = [dict(band=b, **mean_ci(r["score"] for r in rows if band_of(r["aq"]) == b)) for b in bands]
     roles = sorted({r["role"] for r in rows if r.get("role")})
@@ -156,10 +166,16 @@ def performance(rows: list[dict]) -> dict:
     gap = _welch([r["score"] for r in rows if r["aq"] > 4], [r["score"] for r in rows if r["aq"] <= 4])
     slope = dict(value=None, lo=None, hi=None, p_value=None)
     if len(rows) > 2 and len({r["months"] for r in rows}) > 1:
-        fit = stats.linregress([r["months"] / 12 for r in rows], [r["score"] for r in rows])
-        half = stats.t.ppf(0.95, len(rows) - 2) * fit.stderr
-        slope = dict(value=float(fit.slope), lo=float(fit.slope - half), hi=float(fit.slope + half),
-                     p_value=float(fit.pvalue))
+        x, y, teams = [r["months"] / 12 for r in rows], [r["score"] for r in rows], [r.get("team") for r in rows]
+        if all(teams) and len(set(teams)) > 2:
+            value, se = clustered_slope(x, y, teams)
+            df = len(set(teams)) - 1
+        else:
+            fit = stats.linregress(x, y)
+            value, se, df = float(fit.slope), float(fit.stderr), len(rows) - 2
+        half = float(stats.t.ppf(0.95, df) * se)
+        slope = dict(value=value, lo=value - half, hi=value + half,
+                     p_value=float(2 * stats.t.sf(abs(value) / se, df)) if se > 0 else 0.0)
     return dict(n=len(rows), by_band=by_band, by_role=by_role, slope_per_year=slope, younger_minus_2009=gap)
 
 
@@ -215,15 +231,19 @@ def _ranked(con, have: set[str], min_minutes: int) -> list[dict]:
                   "left join ss_players ss on ss.ss_player_id = l.ss_player_id ")
         dobs.append("ss.dob")
     born = f"coalesce({', '.join(dobs)})" if dobs else "null::date"
+    team = "null::varchar"
+    if "players" in have:
+        joins += "left join players p on p.player_id = pp.player_id "
+        team = "p.team_id"
     rows = con.execute(f"""
-        select pp.player_id, pp.role, pp.score_mean, pp.score_lo90, pp.score_hi90, m.minutes, {born}
+        select pp.player_id, pp.role, pp.score_mean, pp.score_lo90, pp.score_hi90, m.minutes, {born}, {team}
         from player_performance pp
         join (select player_id, sum(minutes) as minutes from lineups group by 1) m on m.player_id = pp.player_id
         {joins}
         where pp.score_mean is not null and m.minutes >= ?""", [min_minutes]).fetchall()
-    return [dict(player_id=pid, role=role, score=score, lo=lo, hi=hi, minutes=float(mins),
+    return [dict(player_id=pid, role=role, score=score, lo=lo, hi=hi, minutes=float(mins), team=tid,
                  born=b, aq=age_quarter(b) if b else None, months=months_after(b) if b else None)
-            for pid, role, score, lo, hi, mins, b in rows]
+            for pid, role, score, lo, hi, mins, b, tid in rows]
 
 
 def build(con: duckdb.DuckDBPyConnection, team_id_by_code: dict[str, str], confederation: dict[str, str],

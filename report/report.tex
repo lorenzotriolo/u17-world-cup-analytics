@@ -55,12 +55,13 @@ all 104 matches, 3{,}005 shots, 1{,}008 players), we read the same matches in tw
 \emph{level}, which shrink every estimate towards what is expected and carry their uncertainty, and a description
 of \emph{what happened}. For teams, a hierarchical Poisson model refitted after every round ranks the champions,
 Italy, only third, behind Brazil and Spain; Italy started as fifth favourite (5.9\%), reached the final at 41\% and
-beat Spain 3--1. Match by match the forecasts hold up: the favourite advanced in 24 of the 32 knockout matches. For players, the two readings agree well (rank correlation 0.86 over 534 players with at least
-180 minutes), but only ten of the twenty best players overlap: the gap is goals, which over so few matches are
-hard to tell from chance. The team of the tournament, built from the descriptive rating with at most three players
+beat Spain 3--1. Match by match the favourite advanced in 24 of the 32 knockout matches, about as often as the team
+with the better senior FIFA ranking (23). For players, the two readings agree (rank correlation 0.88 over 534 players
+with at least 180 minutes), but they share the same matches: players of identical ability would already give about
+0.73, and ratings from the group stage say little about those from the knockout matches (0.28). The team of the tournament, built from the descriptive rating with at most three players
 per nation and one per nation in each role, has four players from the two finalists and three from Mali. Finally,
 79\% of the players were born in the first eligible year, yet younger players perform almost as well once
-selected. One tournament shows clearly who played well; it ranks teams and players only within wide intervals.
+selected. One tournament shows who played well; it ranks teams and players only within wide intervals.
 \end{abstract}
 
 \section{Introduction}
@@ -132,7 +133,11 @@ match $k$,
 y_{ik} \sim \Pois\!\big(E_{ik}\,e^{\eta_{ik}}\big),\qquad \eta_{ik} = \mu_r + \sigma_r z_i + \gamma\,o_k ,\qquad
 z_i \sim \N(0,1),\ \sigma_r \sim \HN(0.5),
 \end{equation}
-and success rates (passes, duels) use a binomial with the same predictor. A player with few minutes has little
+and success rates (passes, duels) use a binomial with the same predictor. Matches of the same player do not vary
+exactly as pure chance would: passes into the final third vary up to 1.8 times as much, expected goals about a third as
+much, because they add up many small probabilities. We therefore measure this dispersion $\phi$ for each metric and
+role, around each player's own average, and divide the log-likelihood by it (a quasi-likelihood; $\phi=1$ is the plain
+model). A player with few minutes has little
 likelihood, so his estimate stays near the role average: a single match does not make a star. Three corrections
 came from comparing the first rankings with football sense:
 \begin{itemize}
@@ -143,7 +148,7 @@ penalised for defending less often.
 for defensive ones; values are reported at $o_k=0$, an average opponent.
 \item \emph{Goalkeepers.} Rated first on saves, the best keepers all played for weak teams. The final model compares
 goals conceded with the goals expected from the shots on target faced (xG recalibrated on target): goals prevented
-$= 1 - e^{\theta_i}$. The correlation between keeper score and team strength fell from 0.42 with the first version to 0.26.
+$= 1 - e^{\theta_i}$. The correlation between keeper score and team strength fell from 0.42 with the first version to 0.31.
 \end{itemize}
 For each posterior draw, each metric is $z$-scored across the role and the \emph{role score} is the weighted mean
 with the weights of Table~\ref{tab:weights}. We report its posterior mean, a 90\% interval and $P(\text{top
@@ -173,7 +178,7 @@ Striker & xG, goals, shots, shots on target, touches in the box (1); dribbles (0
 
 For rare events the shrinkage is almost total. Across strikers, goal counts are barely more dispersed than Poisson
 counts with a common rate (Pearson dispersion 1.11), so the estimated goals per 90 differ by a standard deviation of
-only 0.016, against 1.27 for touches in the box. That is a fair statement about level, but not a description of the
+only 0.015, against 0.65 for touches in the box. That is a fair statement about level, but not a description of the
 tournament: the top scorer rates as an average winger. A second, descriptive measure adds two matches of
 role-average production to each player's totals,
 \begin{equation}
@@ -251,8 +256,12 @@ Vietnam, Romania, Cameroon and Tanzania went out in the group stage while expect
 How good were the forecasts? We score each of the 104 matches with the model fitted only on what was played before its
 round. In the 86 matches with a winner after 90 minutes the favourite won 61 times (71\%); in the 32 knockout matches,
 shoot-outs included, it advanced 24 times. The mean log loss of win, draw and loss is 0.87, against 1.03 for a
-forecast that only knows how often matches are drawn. So level is visible in single matches, but a title takes eight
-of them: even the pre-tournament favourite, Spain, had a 13\% chance. The check is retrospective: each fit uses
+forecast that only knows how often matches are drawn. A harder rival is the senior FIFA ranking alone (25 November
+2026): the better-ranked team won 66 of the 86 matches and advanced in 23 of the 32. Turned into probabilities by a
+Poisson model fitted on 243 pre-tournament matches between qualified teams, the ranking has a log loss of 0.90, and the
+difference from our model is within the noise ($-0.02$, 90\% interval $-0.08$ to 0.04). So level is visible in single
+matches, but most of it was already in the ranking, and a title takes eight matches: even the pre-tournament
+favourite, Spain, had a 13\% chance. The check is retrospective: each fit uses
 earlier matches only, but the model itself was settled while the tournament was being played.
 
 \begin{figure}[tbp]
@@ -295,11 +304,19 @@ round to the next, so families are best read as regions of the style map.
 
 \subsection{\RQ2: does what players did reflect how good they are?}
 
-Mostly, and the exceptions are instructive. Figure~\ref{fig:level} places the 534 players with at least 180 minutes
-on both measures. The rank correlation is 0.86; within roles it goes from 0.67 for goalkeepers and 0.82--0.84 for strikers and
-wingers to 0.88--0.93 for defenders and central midfielders, whose metrics (passes, recoveries, duels) are
-frequent and so carry more information per match. At the top the two lists part: only ten players are in the
+Only in part. Figure~\ref{fig:level} places the 534 players with at least 180 minutes
+on both measures. The rank correlation is 0.88; within roles it goes from 0.83--0.86 for strikers and
+wingers to 0.87--0.94 for goalkeepers, defenders and central midfielders. At the top the two lists part: only ten players are in the
 twenty best of both.
+
+This agreement is not evidence of ability, because both measures read the same matches through largely the same
+metrics. We simulated 300 tournaments in which all players of a role are equally good, keeping the real minutes, and
+scored them with simplified versions of the two measures (which on the real data correlate at 0.89): the correlation is
+still 0.73 (90\% interval 0.70 to 0.77), with five of the twenty best in common on average. A fairer test asks whether
+one part of the tournament predicts the other. For the 290 players with at least 90 minutes in both phases, the rank
+correlation between the group-stage and the knockout rating is 0.28 (90\% interval 0.19 to 0.37); for the 30
+goalkeepers it is $-0.10$ ($-0.46$ to 0.23), no sign of repetition. Part of what remains belongs to the team, which
+stays the same in both phases. What a player did in Qatar is therefore a weak guide to what he would do next.
 
 \begin{figure}[tbp]
 \centering
@@ -323,25 +340,27 @@ twenty best of both.
 \end{axis}
 \end{tikzpicture}
 \caption{Estimated level against tournament rating for the 534 players with at least 180 minutes (rank correlation
-0.86). Players above the cloud did more than their estimated level; the gap is widest for attackers, whose goals
+0.88). Players above the cloud did more than their estimated level; the gap is widest for attackers, whose goals
 the level model treats as mostly chance.}
 \label{fig:level}
 \end{figure}
 
-Goals explain most of the gap. Spain's Guillermo Trujillano scored seven goals in 283 minutes: his level, 1.21, is
+Goals explain the most visible cases, though not the whole gap: without goals and assists the correlation only rises
+to 0.89 and the two lists still share ten names. Spain's Guillermo Trujillano scored seven goals in 283 minutes: his level, 1.30, is
 already fourth in the tournament, his rating, 2.62, is the highest of all. Italy's striker Federico Croci, five goals
-and two assists in 483 minutes, goes from 22nd of 135 strikers by level (0.31) to third by rating (1.05). The top
-scorer, Senegal's Sega Mbodji (eight goals), is an average winger by level ($-0.04$) and a good one by rating
+and two assists in 483 minutes, goes from 18th of 135 strikers by level (0.34) to third by rating (1.05). The top
+scorer, Senegal's Sega Mbodji (eight goals), is an average winger by level (0.04) and a good one by rating
 (0.83). Jacopo Landi, voted the tournament's second-best player, scored three of his four goals in the semi-final and
 the final but played 359 minutes, four times from the bench: 0.64, 21st of 118 attacking midfielders. Goalkeepers
-show the opposite pattern for a different reason: Italy's Carlo Galliera is first in his role on both measures, but
-his level interval runs from $-0.71$ to 1.26, because a handful of matches says little about shot stopping, while
+need a caution of their own: Italy's Carlo Galliera is first in his role on both measures, but
+his level interval runs from $-0.35$ to 1.46, because a handful of matches says little about shot stopping, while
 his rating (2.22) also counts 720 minutes of work in eight matches. Players with few minutes move the other way:
-Tanzania's Issa Chole has the highest level of the tournament (1.51, interval 0.99 to 2.08) after 270 minutes, but
+Tanzania's Issa Chole shares the highest level of the tournament with Australia's Besian Kutleshi (1.37, interval 0.76
+to 1.99) after 270 minutes, but
 three group matches give a rating of 0.92.
 
-Figure~\ref{fig:top} shows the fifteen highest levels with their intervals. Ten are midfielders or wingers, and seven
-play for Tanzania, Australia, Mali (three), Haiti or Uganda, far from the usual favourites; their intervals overlap so
+Figure~\ref{fig:top} shows the fifteen highest levels with their intervals. Twelve are midfielders or wingers, and six
+play for Tanzania, Australia, Mali (two), Haiti or Uganda, far from the usual favourites; their intervals overlap so
 much that their order within the list means little.
 
 \begin{figure}[tbp]
@@ -416,14 +435,17 @@ fourth quarter 2.7 to 1), in 2010 ($n=183$) the ratio is 3.3 to 1. UEFA, AFC and
 \end{figure}
 
 Selection, however, is not performance. Among the 744 players with at least 90 minutes the role score falls by only
-0.06 per year of relative age (90\% interval $-0.10$ to $-0.01$), and players born in 2010 or later score 0.07 below
-those born in 2009. Twenty-six players born at least a year after the cut-off rank in the top quarter of the
-tournament, among them the highest level of all, Issa Chole (born 2010), Mali's full-back Makan Sacko (2010), who
+0.05 per year of relative age (90\% interval $-0.11$ to 0.01, allowing for team-mates being alike), not
+distinguishable from zero, and players born in 2010 or later score 0.06 below
+those born in 2009. Twenty-seven players born at least a year after the cut-off rank in the top quarter of the
+tournament, among them one of the two highest levels of all, Issa Chole (born 2010), Mali's full-back Makan Sacko (2010), who
 is in the team of the tournament, and Uganda's Henry Muhoozi, one of the youngest players at the tournament (2011).
+These are players who were picked: the data say nothing about those who were not, so they cannot show whether good
+late-born players are being missed.
 
-Visibility is a second filter. Of 919 rated players, 386 have an under-the-radar index of at least 0.6, and 27 of
-them are hidden gems (Figure~\ref{fig:gems}, Table~\ref{tab:gems}): 15 from African teams, six from CONCACAF, three
-from UEFA, two from Asia and one from CONMEBOL, ten of them central midfielders. The best five all play for academies
+Visibility is a second filter. Of 919 rated players, 386 have an under-the-radar index of at least 0.6, and 22 of
+them are hidden gems (Figure~\ref{fig:gems}, Table~\ref{tab:gems}): 13 from African teams, five from CONCACAF, two
+from UEFA and two from Asia, eleven of them central midfielders. The best five all play for academies
 or clubs in their home country.
 
 \begin{figure}[tbp]
@@ -457,25 +479,26 @@ and are in their role's top 20\% in at least half of the posterior draws; the si
 \toprule
 Player (team) & Role & Club & Min. & Score & Index \\
 \midrule
-Issa Chole (Tanzania)         & CM   & TFF Talent Development Scheme & 270 & 1.51 & 0.82 \\
-Lassana Diawara (Mali)        & CM   & FC Mali Coura                 & 508 & 1.36 & 0.61 \\
-Miguel Joseph (Haiti)         & CM   & Exafoot FC                    & 270 & 0.98 & 0.68 \\
-Henry Muhoozi (Uganda)        & CM   & Amus College FC               & 339 & 0.96 & 0.75 \\
-Amirkhon Erkinov (Uzbekistan) & CM   & Odil Junior Sport School      & 355 & 0.93 & 0.63 \\
-Isima Magala (Uganda)         & AM/W & Masaka Sunshine FC            & 286 & 0.86 & 0.79 \\
+Issa Chole (Tanzania)         & CM   & TFF Talent Development Scheme & 270 & 1.37 & 0.82 \\
+Lassana Diawara (Mali)        & CM   & FC Mali Coura                 & 508 & 1.32 & 0.61 \\
+Miguel Joseph (Haiti)         & CM   & Exafoot FC                    & 270 & 0.93 & 0.68 \\
+Henry Muhoozi (Uganda)        & CM   & Amus College FC               & 339 & 0.93 & 0.75 \\
+Amirkhon Erkinov (Uzbekistan) & CM   & Odil Junior Sport School      & 355 & 0.86 & 0.63 \\
+Isima Magala (Uganda)         & AM/W & Masaka Sunshine FC            & 286 & 0.83 & 0.79 \\
 \bottomrule
 \end{tabular}
-\caption{The six highest-rated hidden gems (of 27); all are in their role's top 20\% in at least 89\% of the draws.}
+\caption{The six highest-rated hidden gems (of 22); all are in their role's top 20\% in at least 86\% of the draws.}
 \label{tab:gems}
 \end{table}
 
 \section{Discussion}
 
-The answer to the research question is in between. \emph{What happened} is well measured: a descriptive rating
-with a light prior agrees with the model of level for most players and recovers the players who decided the
+The answer to the research question is in between. \emph{What happened} is well described: a rating
+with a light prior recovers the players who decided the
 tournament, Trujillano, Galliera, Pesquer, Croci. \emph{How good} teams and players are is measured much more
 loosely. The champions are third by estimated strength, with an interval that overlaps those of all the other leading teams; the
-fifteen best players by level are hard to put in order; and for strikers, goals over four or five matches are close to
+fifteen best players by level are hard to put in order; ratings from the group stage barely carry over to the knockout
+matches; and for strikers, goals over four or five matches are close to
 what chance alone would produce, so the model of level shrinks them almost entirely. The two readings answer
 different questions, and showing both, rather than choosing one, is the honest way to present a short tournament.
 
@@ -484,7 +507,7 @@ ranking, history and clubs, by the end the results dominate, and a shoot-out exi
 because it is close to a coin flip. Second, \emph{fairness has to be checked against football sense}: keepers of weak
 teams topped the first goalkeeper ranking and defenders of possession teams were undervalued, and in both cases the
 fix was the exposure, not the weights. Third, \emph{selection is not ability}: younger players are scarce in the
-squads but, once selected, perform almost as well, and many of the strongest performers come from nations and clubs
+squads but, once selected, perform almost as well (which does not tell us how good those left at home are), and many of the strongest performers come from nations and clubs
 that totals and highlight reels tend to miss.
 
 \section{Limitations}
@@ -497,6 +520,9 @@ pressure, and expected assists and progressive carries are not available.
 \item \textbf{Modelling choices.} Independent Poisson goals, no extra time in the simulation, penalties as coin
 flips; role weights, the 50--50 split of the rating, the weight of knockout matches and the rules of the team of the
 tournament are conventions, not estimates.
+\item \textbf{Possession.} Defensive volume is scaled by the opponent's possession. Within a player's own matches this
+holds for clearances, not for recoveries, interceptions and tackles, so the correction may favour midfielders and
+defenders of teams that keep the ball. Without it on those three metrics the team of the tournament is the same.
 \item \textbf{Proxies.} Followers and club tiers measure visibility only roughly, and style families rest on team
 averages over a few matches.
 \end{itemize}

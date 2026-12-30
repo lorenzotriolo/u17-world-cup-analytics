@@ -6,6 +6,9 @@ exposure = minutes / 90, scaled by the opponent's possession for defensive volum
 keepers' shot stopping (value = goals conceded) it is the goals expected from the shots on target faced, and
 the reported value is goals prevented = 1 − exp(μ_r + σ_r·z_i).
 Rate metric: successes_ik ~ Binomial(attempts_ik, logit⁻¹(η_ik)), same η.
+Matches of the same player vary more than chance for some metrics (passes) and less for others (xG, a sum of small
+probabilities), so each observation's log-likelihood is divided by φ, the variance of the metric in that role relative
+to a Poisson or binomial count (see dispersion; a quasi-likelihood, φ = 1 gives the plain model).
 z_i ~ N(0, 1), μ_r ~ N(empirical role level, 1), σ_r ~ HalfNormal(0.5), γ ~ N(0, 0.5).
 The reported value is evaluated at an average opponent (opp_weakness = 0): exp(μ_r + σ_r·z_i) per 90
 for counts, logit⁻¹(μ_r + σ_r·z_i) for rates. Few minutes ⇒ z_i stays near 0 ⇒ value near the role mean.
@@ -19,6 +22,7 @@ import duckdb
 import numpy as np
 import polars as pl
 import pymc as pm
+from scipy.optimize import minimize_scalar
 
 from u17 import db
 from u17.config import load_settings
@@ -27,11 +31,55 @@ from u17.models.roles import load_config
 log = logging.getLogger(__name__)
 ADVI_ITERATIONS = 20_000
 N_DRAWS_STORED = 200
+MIN_DISPERSION = 0.2       # floor of φ: a few identical matches do not make a metric certain
+MIN_REPEATS = 20           # matches beyond each player's first needed to measure φ in a role, else φ = 1
 
 
 def _index(values: list[str]) -> tuple[list[str], dict[str, int]]:
     uniq = list(dict.fromkeys(values))
     return uniq, {v: i for i, v in enumerate(uniq)}
+
+
+def _observed(df: pl.DataFrame, kind: str) -> tuple[np.ndarray, np.ndarray]:
+    """(y, n) per row: value and exposure for counts, successes and attempts for rates. Exposure is minutes / 90 by
+    default; a frame can bring its own (possession-scaled defending, expected saves)."""
+    if kind == "rate":
+        return df["successes"].to_numpy().astype(float), df["attempts"].to_numpy().astype(float)
+    exposure = df["exposure"] if "exposure" in df.columns else df["minutes"] / 90.0
+    return df["value"].to_numpy().astype(float), exposure.to_numpy().astype(float)
+
+
+def dispersion(df: pl.DataFrame, kind: str) -> dict[str, float]:
+    """φ per role: how much a player's matches vary around his own average (adjusted for the opponent), relative to a
+    Poisson count or a binomial with the same mean. 1 = pure chance, above 1 = matches differ for other reasons too."""
+    y, n = _observed(df, kind)
+    role, opp = df["role"].to_numpy(), df["opp_weakness"].to_numpy().astype(float)
+    _, ix = np.unique(df["player_id"].to_numpy(), return_inverse=True)
+    own_y = np.bincount(ix, y)
+
+    def share(gamma: float) -> np.ndarray:  # of the player's own total that this match should make up
+        e = n * np.exp(gamma * opp)
+        return e / np.maximum(np.bincount(ix, e)[ix], 1e-12)
+
+    def expected(gamma: float) -> np.ndarray:
+        m = own_y[ix] * share(gamma)
+        return np.minimum(m, n) if kind == "rate" else m
+
+    def loss(gamma: float) -> float:
+        m = expected(gamma)
+        return float((m - y * np.log(np.maximum(m, 1e-12))).sum())
+
+    gamma = minimize_scalar(loss, bounds=(-1.5, 1.5), method="bounded").x
+    m = expected(gamma)
+    var = m * (1 - m / np.maximum(n, 1e-12)) if kind == "rate" else m
+    out = {}
+    for r in dict.fromkeys(role.tolist()):
+        rows = role == r
+        chance = (var * (1 - share(gamma)))[rows].sum()
+        repeats = rows.sum() - len(np.unique(ix[rows]))
+        out[r] = (max(float(((y - m) ** 2)[rows].sum() / chance), MIN_DISPERSION)
+                  if repeats >= MIN_REPEATS and chance > 0 else 1.0)
+    return out
 
 
 def _fit(df: pl.DataFrame, kind: str, method: str, draws: int, seed: int):
@@ -42,21 +90,18 @@ def _fit(df: pl.DataFrame, kind: str, method: str, draws: int, seed: int):
     obs_player = np.array([pidx[p] for p in df["player_id"].to_list()])
     opp = df["opp_weakness"].to_numpy().astype(float)
 
+    y, n = _observed(df, kind)
+    phi = dispersion(df, kind)
+    log.info("dispersion %s", {r: round(v, 2) for r, v in phi.items()})
+    weight = np.array([1.0 / phi[r] for r in df["role"].to_list()])
     init = np.zeros(len(roles))
-    if kind == "count":
-        y = df["value"].to_numpy().astype(float)
-        # exposure: minutes / 90 by default; a frame can bring its own (possession-scaled defending, expected saves)
-        exposure = (df["exposure"].to_numpy().astype(float) if "exposure" in df.columns
-                    else df["minutes"].to_numpy().astype(float) / 90.0)
-        for r, i in ridx.items():
-            m = df["role"].to_numpy() == r
-            init[i] = np.log(max(y[m].sum() / max(exposure[m].sum(), 1e-9), 1e-3))
-    else:
-        y = df["successes"].to_numpy().astype(float)
-        n = df["attempts"].to_numpy().astype(float)
-        for r, i in ridx.items():
-            m = df["role"].to_numpy() == r
-            p = np.clip(y[m].sum() / max(n[m].sum(), 1e-9), 0.02, 0.98)
+    for r, i in ridx.items():
+        m = df["role"].to_numpy() == r
+        level = y[m].sum() / max(n[m].sum(), 1e-9)
+        if kind == "count":
+            init[i] = np.log(max(level, 1e-3))
+        else:
+            p = np.clip(level, 0.02, 0.98)
             init[i] = np.log(p / (1 - p))
 
     with pm.Model(coords={"player": players, "role": roles}):
@@ -66,17 +111,13 @@ def _fit(df: pl.DataFrame, kind: str, method: str, draws: int, seed: int):
         gamma = pm.Normal("gamma", 0.0, 0.5)
         theta = mu[player_role] + sigma[player_role] * z
         eta = theta[obs_player] + gamma * opp
-        if kind == "count" and np.any(y != np.round(y)):
-            # Continuous totals (xG): pm.Poisson would cast them to integers, so use the Poisson kernel
-            # y·log λ − λ directly (a quasi-likelihood; the dropped log y! term does not depend on the parameters).
-            lam = exposure * pm.math.exp(eta)
-            pm.Potential("y", (y * pm.math.log(lam) - lam).sum())
-            pm.Deterministic("player_value", pm.math.exp(theta), dims="player")
-        elif kind == "count":
-            pm.Poisson("y", mu=exposure * pm.math.exp(eta), observed=y)
+        # Poisson and binomial log-likelihoods without the terms that do not depend on the parameters; written out
+        # because of the weights and because totals can be continuous (xG).
+        if kind == "count":
+            pm.Potential("y", (weight * (y * eta - n * pm.math.exp(eta))).sum())
             pm.Deterministic("player_value", pm.math.exp(theta), dims="player")
         else:
-            pm.Binomial("y", n=n, p=pm.math.invlogit(eta), observed=y)
+            pm.Potential("y", (weight * (y * eta - n * pm.math.log1pexp(eta))).sum())
             pm.Deterministic("player_value", pm.math.invlogit(theta), dims="player")
         if method == "advi":
             approx = pm.fit(n=ADVI_ITERATIONS, method="advi", random_seed=seed, progressbar=False)
